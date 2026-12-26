@@ -39,8 +39,8 @@ export function resolveInitialTab(params) {
   return VALID_TABS.includes(tab) ? tab : DEFAULT_TAB;
 }
 
-const TAB_ACTIVE_CLASSES = ['border-blue-600', 'text-blue-700'];
-const TAB_INACTIVE_CLASSES = ['border-transparent', 'text-slate-600', 'hover:text-slate-900', 'hover:border-slate-300'];
+const TAB_ACTIVE_CLASSES = ['border-seal', 'text-ink-900'];
+const TAB_INACTIVE_CLASSES = ['border-transparent', 'text-slate-600', 'hover:text-ink-900', 'hover:border-slate-300'];
 
 const router = { root: null, sankeyTab: null, current: null, onSankeyError: null };
 

@@ -1,0 +1,90 @@
+/* Giao diện: "Công báo" — giấy xám lạnh, mực xanh đen, một điểm nhấn đỏ con dấu.
+   Tailwind (CDN) lo phần tiện ích; file này chỉ giữ những gì Tailwind không diễn đạt gọn. */
+
+:root {
+  --ink: #121a2b;
+  --seal: #b3261e;
+  --paper: #f2f4f6;
+  --rule: #d8dce3;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Focus nhìn thấy được cho mọi điều khiển (bàn phím) */
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+input:focus-visible { outline-offset: 0; }
+
+/* Dấu mộc ở tiêu đề: đóng dấu một lần khi tải trang */
+.seal-mark {
+  background: var(--seal);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.22);
+  animation: seal-stamp 520ms cubic-bezier(.2, .9, .3, 1.2) 1;
+}
+@keyframes seal-stamp {
+  0%   { transform: scale(1.5) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(0.94) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+.seal-mark { transform: rotate(-4deg); }
+
+/* Văn bản điều khoản: chữ có chân, dòng thoáng, đọc như bản in */
+.legal-text {
+  font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  font-size: 0.97rem;
+  line-height: 1.75;
+  hyphens: auto;
+}
+
+/* Bảng kết quả: tiêu đề cột dính trên, hàng có vạch kẻ mảnh */
+#articles-results-table thead th { letter-spacing: 0.01em; }
+#articles-results-tbody tr:target,
+#articles-results-tbody tr:hover { background: #f7f8fa; }
+
+/* Thanh bên: đổi độ rộng mượt khi thu/mở (phản hồi thao tác người dùng) */
+#filter-sidebar { transition: width 180ms ease; }
+
+/* Thanh cuộn mảnh */
+#sidebar-groups-container,
+#articles-results-scroll,
+#modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: #b9c0cc transparent;
+}
+
+/* Ô tìm kiếm: nền xám nhạt, hiện viền khi focus */
+.field {
+  background: #fff;
+  border: 1px solid var(--rule);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.field:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(18 26 43 / 0.10);
+  outline: none;
+}
+
+/* Màn hình hẹp: thanh bên xếp trên khu vực kết quả */
+@media (max-width: 767px) {
+  #panel-articles { flex-direction: column; }
+  #filter-sidebar { width: 100% !important; max-height: 48%; border-right: 0; border-bottom: 1px solid var(--rule); }
+  #filter-sidebar[data-collapsed="true"] { max-height: none; }
+  #articles-results-table col:nth-child(1) { width: 7.5rem; }
+  #articles-results-table col:nth-child(2) { width: 4.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-mark { animation: none; }
+  #filter-sidebar { transition: none; }
+  * { scroll-behavior: auto !important; }
+}

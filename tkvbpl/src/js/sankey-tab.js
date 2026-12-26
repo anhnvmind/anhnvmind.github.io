@@ -1,6 +1,7 @@
 // Subtab 2: Sơ đồ mối liên hệ. Import module không chạm DOM; DOM chỉ được dùng trong createSankeyTab.
 
 import { removeAccents, escapeHtml } from './text-utils.js';
+import { parseQuery } from './query-parser.js';
 import { LEVELS, STATUS_LABELS } from './config.js';
 
 const TOOLTIP_CSS = 'max-width:320px;white-space:normal;word-break:break-word;';
@@ -84,19 +85,27 @@ export function computeKpis(catalog) {
 
 /**
  * Lọc đồ thị (hàm thuần): node khớp (code/title/issuer/desc, không dấu) + láng giềng 1-hop,
- * giữ cạnh có cả 2 đầu trong tập. Query rỗng: không lọc (toàn bộ node/cạnh).
+ * giữ cạnh có cả 2 đầu trong tập. Query dùng cùng cú pháp với tab điều khoản ("cụm từ", AND, OR, ( )).
+ * Các từ cách nhau bằng khoảng trắng được hiểu là AND. Query rỗng: không lọc (toàn bộ node/cạnh).
  */
-export function filterGraph(catalog, query) {
-  const docs = Array.isArray(catalog?.documents) ? catalog.documents : [];
-  const rels = Array.isArray(catalog?.relations) ? catalog.relations : [];
-  const q = removeAccents(String(query ?? '')).toLowerCase().trim();
-  if (!q) {
-    return { matchedCodes: [], nodeCodes: docs.map((d) => d.code), relations: rels.slice(), filtered: false };
+export function filterGraph(catalog, query, opts = {}) {
+  const allDocs = Array.isArray(catalog?.documents) ? catalog.documents : [];
+  const allRels = Array.isArray(catalog?.relations) ? catalog.relations : [];
+  // Bộ lọc thuộc tính: loại văn bản hết hiệu lực / chưa có toàn văn trước khi áp dụng tìm kiếm.
+  const scoped = !!(opts?.onlyEffective || opts?.onlyFullText);
+  const docs = scoped
+    ? allDocs.filter((d) => !(opts.onlyEffective && d.status === 'expired') && !(opts.onlyFullText && !d.contentFile))
+    : allDocs;
+  const visible = new Set(docs.map((d) => d.code));
+  const rels = scoped ? allRels.filter((r) => visible.has(r.source) && visible.has(r.target)) : allRels;
+  const parsed = parseQuery(String(query ?? ''));
+  if (!parsed.ast) {
+    return { matchedCodes: [], nodeCodes: docs.map((d) => d.code), relations: rels.slice(), filtered: false, scoped };
   }
   const matched = new Set();
   for (const d of docs) {
-    const hay = removeAccents([d.code, d.title, d.issuer, d.desc].filter(Boolean).join(' ')).toLowerCase();
-    if (hay.includes(q)) matched.add(d.code);
+    const hay = removeAccents([d.code, d.title, d.issuer, d.desc].filter(Boolean).join(' '));
+    if (parsed.evaluate(hay)) matched.add(d.code);
   }
   const nodes = new Set(matched);
   for (const r of rels) {
@@ -111,22 +120,29 @@ export function filterGraph(catalog, query) {
     nodeCodes,
     relations: rels.filter((r) => keep.has(r.source) && keep.has(r.target)),
     filtered: true,
+    scoped,
   };
 }
 
 /** Dòng tóm tắt lọc; rỗng khi không lọc. */
 export function filterSummary(result) {
+  if (result && !result.filtered && result.scoped) {
+    return `Hiển thị ${result.nodeCodes.length} văn bản và ${result.relations.length} quan hệ (đã áp dụng bộ lọc)`;
+  }
   if (!result || !result.filtered) return '';
   return `Khớp ${result.matchedCodes.length} văn bản, hiển thị ${result.nodeCodes.length} văn bản và ${result.relations.length} quan hệ (gồm láng giềng 1 bước)`;
 }
 
 const formatInt = (n) => String(n);
 
+/** Giới hạn zoom vùng vẽ Sankey (1 = vừa khung). */
+export const SANKEY_ZOOM = Object.freeze({ min: 1, max: 4, step: 0.25 });
+
 /** Hằng số bố cục Sankey (requirements 6.3). */
 export const SANKEY_LAYOUT = Object.freeze({
   nodeAlign: 'left', layoutIterations: 64, nodeGap: 14, nodeWidth: 20,
-  // 4 cột đều nhau; lề 12% xấp xỉ căn tâm node với tâm 4 ô grid-cols-4 của tiêu đề cột.
-  left: '12%', right: '12%', top: 8, bottom: 8,
+  // 4 cột đều nhau; chừa top cho nút zoom, bottom cho ghi chú màu / tóm tắt lọc (đặt đè lên khung).
+  left: '12%', right: '12%', top: 40, bottom: 36,
 });
 
 /**
@@ -186,7 +202,7 @@ export function buildSankeyOption(graph, catalog) {
  */
 export function createSankeyTab({ catalog, root, echartsLib, ResizeObserverCtor, win, raf, detailModal, onNodeClick, onEdgeClick } = {}) {
   const doc = root || (typeof document !== 'undefined' ? document : null);
-  const state = { catalog: catalog || null, filter: { query: '', result: null }, chart: null, chartError: null };
+  const state = { catalog: catalog || null, filter: { query: '', result: null }, chart: null, chartError: null, zoom: 1, onlyEffective: false, onlyFullText: false };
   let timer = null;
   let observer = null;
   let rafId = null;
@@ -304,7 +320,7 @@ export function createSankeyTab({ catalog, root, echartsLib, ResizeObserverCtor,
   }
   function applyFilter(query) {
     const q = String(query ?? '');
-    const result = filterGraph(state.catalog, q);
+    const result = filterGraph(state.catalog, q, { onlyEffective: state.onlyEffective, onlyFullText: state.onlyFullText });
     state.filter = { query: q, result };
     setText('sankey-filter-summary', filterSummary(result));
     const clearBtn = doc?.getElementById?.('sankey-search-clear-btn');
@@ -325,14 +341,135 @@ export function createSankeyTab({ catalog, root, echartsLib, ResizeObserverCtor,
   }
   function reset() {
     clearSearch();
-    // Reset view (zoom/pan) sẽ được bổ sung cùng biểu đồ ở 7.3/7.4.
-    state.view = null;
-    renderChart();
+    state.onlyEffective = false;
+    state.onlyFullText = false;
+    const a = doc?.getElementById?.('sankey-only-effective');
+    const b = doc?.getElementById?.('sankey-only-fulltext');
+    if (a) a.checked = false;
+    if (b) b.checked = false;
+    applyFilter(state.filter.query);
+    setZoom(1);
+    const sc = doc?.getElementById?.('sankey-scroll');
+    if (sc) { sc.scrollLeft = 0; sc.scrollTop = 0; }
+  }
+  const BAR_HIDE_MS = 900;
+  let barTimer = null;
+  let drag = null;
+  let suppressClick = false;
+  const getScroll = () => doc?.getElementById?.('sankey-scroll') || null;
+  /** Thanh cuộn tự vẽ (overlay): chỉ hiện ngắn khi zoom/pan rồi ẩn, không chiếm chỗ. */
+  function updateBars(show) {
+    const sc = getScroll();
+    const bx = doc?.getElementById?.('sankey-bar-x');
+    const by = doc?.getElementById?.('sankey-bar-y');
+    if (!sc || !bx?.style || !by?.style) return;
+    const { clientWidth: cw, clientHeight: ch, scrollWidth: sw, scrollHeight: sh, scrollLeft: sl, scrollTop: st } = sc;
+    const showX = sw > cw + 1;
+    const showY = sh > ch + 1;
+    if (showX) { bx.style.width = `${(cw / sw) * 100}%`; bx.style.left = `${(sl / sw) * 100}%`; }
+    if (showY) { by.style.height = `${(ch / sh) * 100}%`; by.style.top = `${(st / sh) * 100}%`; }
+    bx.style.opacity = show && showX ? '1' : '0';
+    by.style.opacity = show && showY ? '1' : '0';
+    clearTimeout(barTimer);
+    if (show) barTimer = setTimeout(() => updateBars(false), BAR_HIDE_MS);
+  }
+  /** Zoom: phóng to/thu nhỏ vùng vẽ quanh điểm neo anchor {x,y} (px trong khung; mặc định giữa khung). */
+  function setZoom(z, anchor) {
+    const prev = state.zoom;
+    const next = Math.min(SANKEY_ZOOM.max, Math.max(SANKEY_ZOOM.min, Math.round(z * 100) / 100));
+    const sc = getScroll();
+    const ax = anchor?.x ?? (sc ? sc.clientWidth / 2 : 0);
+    const ay = anchor?.y ?? (sc ? sc.clientHeight / 2 : 0);
+    const px = sc ? (sc.scrollLeft + ax) / prev : 0;
+    const py = sc ? (sc.scrollTop + ay) / prev : 0;
+    state.zoom = next;
+    const canvas = doc?.getElementById?.('sankey-zoom-canvas');
+    if (canvas?.style) {
+      canvas.style.width = `${next * 100}%`;
+      canvas.style.height = `${next * 100}%`;
+    }
+    if (sc && next !== prev) {
+      sc.scrollLeft = px * next - ax;
+      sc.scrollTop = py * next - ay;
+    }
+    if (sc?.style) sc.style.cursor = next > 1 ? 'grab' : '';
+    setText('sankey-zoom-label', `${Math.round(next * 100)}%`);
+    const out = doc?.getElementById?.('sankey-zoom-out-btn');
+    const inn = doc?.getElementById?.('sankey-zoom-in-btn');
+    if (out) out.disabled = next <= SANKEY_ZOOM.min;
+    if (inn) inn.disabled = next >= SANKEY_ZOOM.max;
+    if (state.chart) scheduleResize();
+    updateBars(next !== prev);
+    return next;
+  }
+  const zoomIn = () => setZoom(state.zoom + SANKEY_ZOOM.step);
+  const zoomOut = () => setZoom(state.zoom - SANKEY_ZOOM.step);
+  function onWheel(e) {
+    const sc = getScroll();
+    if (!sc) return;
+    e.preventDefault();
+    const r = sc.getBoundingClientRect();
+    const f = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    setZoom(state.zoom * f, { x: e.clientX - r.left, y: e.clientY - r.top });
+  }
+  /** Panning: kéo chuột khi đã zoom; kéo xong thì chặn click để không mở nhầm modal. */
+  function onPointerDown(e) {
+    const sc = getScroll();
+    if (!sc || e.button !== 0 || state.zoom <= 1) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false };
+  }
+  function onPointerMove(e) {
+    const sc = getScroll();
+    if (!drag || !sc || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < 4) return;
+      drag.moved = true;
+      sc.setPointerCapture?.(e.pointerId);
+      if (sc.style) sc.style.cursor = 'grabbing';
+    }
+    sc.scrollLeft = drag.l - dx;
+    sc.scrollTop = drag.t - dy;
+    updateBars(true);
+  }
+  function endDrag() {
+    if (!drag) return;
+    const sc = getScroll();
+    if (drag.moved) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 50);
+      if (sc?.style) sc.style.cursor = state.zoom > 1 ? 'grab' : '';
+    }
+    drag = null;
+  }
+  function onClickCapture(e) {
+    if (!suppressClick) return;
+    e.stopPropagation();
+    e.preventDefault();
+    suppressClick = false;
+  }
+  function onToggleFilters() {
+    state.onlyEffective = !!doc?.getElementById?.('sankey-only-effective')?.checked;
+    state.onlyFullText = !!doc?.getElementById?.('sankey-only-fulltext')?.checked;
+    applyFilter(state.filter.query);
   }
   function bindEvents() {
     doc?.getElementById?.('sankey-search-input')?.addEventListener?.('input', onInput);
     doc?.getElementById?.('sankey-search-clear-btn')?.addEventListener?.('click', clearSearch);
     doc?.getElementById?.('sankey-reset-btn')?.addEventListener?.('click', reset);
+    doc?.getElementById?.('sankey-only-effective')?.addEventListener?.('change', onToggleFilters);
+    doc?.getElementById?.('sankey-only-fulltext')?.addEventListener?.('change', onToggleFilters);
+    doc?.getElementById?.('sankey-zoom-in-btn')?.addEventListener?.('click', zoomIn);
+    doc?.getElementById?.('sankey-zoom-out-btn')?.addEventListener?.('click', zoomOut);
+    doc?.getElementById?.('sankey-zoom-fit-btn')?.addEventListener?.('click', () => setZoom(1));
+    const sc = getScroll();
+    sc?.addEventListener?.('wheel', onWheel, { passive: false });
+    sc?.addEventListener?.('pointerdown', onPointerDown);
+    sc?.addEventListener?.('pointermove', onPointerMove);
+    sc?.addEventListener?.('pointerup', endDrag);
+    sc?.addEventListener?.('pointercancel', endDrag);
+    sc?.addEventListener?.('click', onClickCapture, true);
   }
   bindEvents();
 
@@ -344,7 +481,6 @@ export function createSankeyTab({ catalog, root, echartsLib, ResizeObserverCtor,
   function renderKpis() {
     const k = computeKpis(state.catalog);
     for (let i = 0; i < 4; i++) setText(`sankey-kpi-level-${i}`, formatInt(k.byDepth[i]));
-    setText('sankey-kpi-relations', formatInt(k.totalRelations));
     return k;
   }
 
@@ -356,6 +492,6 @@ export function createSankeyTab({ catalog, root, echartsLib, ResizeObserverCtor,
   return {
     state, computeKpis: () => computeKpis(state.catalog), renderKpis, setCatalog,
     ensureChart, onShow, resize, dispose, renderChart,
-    applyFilter, clearSearch, reset, filterGraph: (q) => filterGraph(state.catalog, q),
+    applyFilter, clearSearch, reset, setZoom, zoomIn, zoomOut, filterGraph: (q) => filterGraph(state.catalog, q),
   };
 }

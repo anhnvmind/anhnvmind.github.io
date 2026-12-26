@@ -3,7 +3,7 @@
 import { LEVELS, STATUS_LABELS } from './config.js';
 
 const BADGE_BASE = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium';
-const ITEM_CLASS = 'flex w-full flex-col items-start gap-0.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-left hover:bg-slate-50 hover:border-blue-300 transition-colors';
+const ITEM_CLASS = 'flex w-full flex-col items-start gap-0.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-left hover:bg-ink-50 hover:border-ink-300 transition-colors';
 
 /** Quan hệ có target === code (văn bản cấp trên làm căn cứ). */
 export function getUpstream(catalog, code) {
@@ -95,7 +95,7 @@ export function createDetailModal({ catalog, root, onRender, onClose } = {}) {
       btn.className = ITEM_CLASS;
       btn.setAttribute('data-doc-code', otherCode);
       const a = root.createElement('span');
-      a.className = 'text-sm font-semibold text-blue-700';
+      a.className = 'text-sm font-semibold text-ink-700';
       a.textContent = otherCode;
       const b = root.createElement('span');
       b.className = 'text-sm text-slate-800';

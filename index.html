@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Việt Anh Chào Bạn</title>
+  <meta name="description" content="Việt Anh Chào Bạn">
+  <meta property="og:title" content="Việt Anh Chào Bạn">
+  <meta property="og:description" content="Việt Anh Chào Bạn">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#050816">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23fde68a'/%3E%3Cstop offset='45%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23050816'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23050816'/%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3C/svg%3E">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #050816;
+      --glow-color: rgba(99, 102, 241, 0.32);
+      --line-gradient: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.75), rgba(253, 230, 138, 0.85), rgba(103, 232, 249, 0.75), transparent);
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #aurora-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* Subtle film grain for tactile depth */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Soft cursor-following ambient spotlight */
+    .spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        620px circle at var(--mouse-x) var(--mouse-y),
+        rgba(255, 255, 255, 0.065),
+        transparent 62%
+      );
+      transition: opacity 0.5s ease;
+    }
+
+    /* Vignette framing */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 38%,
+        rgba(2, 4, 14, 0.66) 100%
+      );
+    }
+
+    main.stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.5rem, 5vw, 4rem);
+      perspective: 1200px;
+    }
+
+    .hero-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.75rem, 4vw, 3.25rem) clamp(1.5rem, 5vw, 4.25rem);
+      transform-style: preserve-3d;
+      will-change: transform;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Ambient halo behind the greeting */
+    .hero-halo {
+      position: absolute;
+      inset: -20% -14%;
+      border-radius: 9999px;
+      background: radial-gradient(
+        ellipse at center,
+        var(--glow-color) 0%,
+        transparent 68%
+      );
+      filter: blur(48px);
+      opacity: 0.78;
+      pointer-events: none;
+      transform: translateZ(-40px);
+      transition: background 1.4s ease, opacity 0.5s ease, transform 0.6s ease;
+      animation: halo-breathe 7s ease-in-out infinite;
+    }
+
+    .hero-card:hover .hero-halo {
+      opacity: 0.98;
+      transform: translateZ(-40px) scale(1.06);
+    }
+
+    /* Minimal geometric light lines framing the message */
+    .light-line {
+      position: relative;
+      overflow: hidden;
+      width: clamp(80px, 18vw, 200px);
+      height: 1px;
+      background: var(--line-gradient);
+      opacity: 0;
+      transform: scaleX(0.2);
+      animation: line-reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .light-line::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+      animation: line-glint 4.8s ease-in-out infinite;
+    }
+
+    .light-line.bottom::after {
+      animation-delay: 2.4s;
+      animation-direction: reverse;
+    }
+
+    .light-line.top {
+      margin-bottom: clamp(1.1rem, 2.6vw, 1.85rem);
+      animation-delay: 0.45s;
+    }
+
+    .light-line.bottom {
+      margin-top: clamp(1.1rem, 2.6vw, 1.85rem);
+      animation-delay: 0.6s;
+    }
+
+    .hero-card:hover .light-line {
+      width: clamp(120px, 26vw, 280px);
+    }
+
+    .greeting {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      column-gap: 0.32em;
+      row-gap: 0.06em;
+      text-align: center;
+      font-family: 'Chakra Petch', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: clamp(2.3rem, 7.2vw, 6.1rem);
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      line-height: 1.24;
+      transform: translateZ(32px);
+      filter: drop-shadow(0 0 24px rgba(165, 180, 252, 0.25)) drop-shadow(0 12px 36px rgba(0, 0, 0, 0.5));
+    }
+
+    .phrase {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      column-gap: 0.32em;
+      white-space: nowrap;
+    }
+
+    .word {
+      display: inline-block;
+      padding: 0.12em 0.02em 0.14em;
+      background: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #f8fafc 30%,
+        #e0e7ff 46%,
+        #fef3c7 52%,
+        #e0f2fe 58%,
+        #f8fafc 74%,
+        #ffffff 100%
+      );
+      background-size: 340% 100%;
+      background-position: 100% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+      transform: translateY(34px) scale(0.96);
+      filter: blur(12px);
+      animation:
+        word-enter 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+        text-shimmer 8.5s ease-in-out infinite;
+      animation-delay: calc(0.12s + var(--i) * 0.11s), calc(1.4s + var(--i) * 0.35s);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .hero-card:hover .word {
+      filter: brightness(1.08);
+    }
+
+    .hero-card:active .greeting {
+      transform: translateZ(20px) scale(0.985);
+      transition: transform 0.15s ease;
+    }
+
+    .hero-card:focus-visible {
+      border-radius: 24px;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
+    }
+
+    @keyframes word-enter {
+      0% {
+        opacity: 0;
+        transform: translateY(34px) scale(0.96);
+        filter: blur(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes text-shimmer {
+      0%, 100% {
+        background-position: 100% 50%;
+      }
+      50% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes line-reveal {
+      0% {
+        opacity: 0;
+        transform: scaleX(0.2);
+      }
+      100% {
+        opacity: 0.8;
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes line-glint {
+      0%, 15% {
+        left: -45%;
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      85%, 100% {
+        left: 110%;
+        opacity: 0;
+      }
+    }
+
+    @keyframes halo-breathe {
+      0%, 100% {
+        opacity: 0.68;
+        transform: translateZ(-40px) scale(0.98);
+      }
+      50% {
+        opacity: 0.92;
+        transform: translateZ(-40px) scale(1.05);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .word {
+        animation: none;
+        opacity: 1;
+        transform: none;
+        filter: none;
+        background-position: 50% 50%;
+      }
+      .light-line {
+        animation: none;
+        opacity: 0.75;
+        transform: scaleX(1);
+      }
+      .light-line::after {
+        display: none;
+      }
+      .hero-halo {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="aurora-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="hero-card" id="hero-card" role="button" tabindex="0" aria-label="Việt Anh Chào Bạn">
+      <div class="hero-halo" aria-hidden="true"></div>
+      <div class="light-line top" aria-hidden="true"></div>
+      <h1 class="greeting" id="greeting">
+        <span class="phrase">
+          <span class="word" style="--i:0">Việt</span>
+          <span class="word" style="--i:1">Anh</span>
+        </span>
+        <span class="phrase">
+          <span class="word" style="--i:2">Chào</span>
+          <span class="word" style="--i:3">Bạn</span>
+        </span>
+      </h1>
+      <div class="light-line bottom" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('aurora-canvas');
+      const ctx = canvas.getContext('2d');
+      const heroCard = document.getElementById('hero-card');
+      const root = document.documentElement;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Curated luxury ambient palettes
+      const PALETTES = [
+        {
+          bg: [5, 8, 22],
+          hex: '#050816',
+          glow: 'rgba(99, 102, 241, 0.34)',
+          orbs: [
+            [79, 70, 229],   // Indigo
+            [6, 182, 212],   // Cyan
+            [139, 92, 246],  // Violet
+            [245, 158, 11]   // Warm Amber
+          ],
+          spark: [253, 230, 138]
+        },
+        {
+          bg: [13, 7, 19],
+          hex: '#0d0713',
+          glow: 'rgba(244, 63, 94, 0.32)',
+          orbs: [
+            [244, 63, 94],   // Rose
+            [245, 158, 11],  // Amber
+            [147, 51, 234],  // Purple
+            [251, 146, 60]   // Coral
+          ],
+          spark: [254, 215, 170]
+        },
+        {
+          bg: [3, 17, 15],
+          hex: '#03110f',
+          glow: 'rgba(16, 185, 129, 0.32)',
+          orbs: [
+            [16, 185, 129],  // Emerald
+            [14, 165, 233],  // Sky
+            [20, 184, 166],  // Teal
+            [163, 230, 53]   // Soft Lime
+          ],
+          spark: [167, 243, 208]
+        },
+        {
+          bg: [8, 13, 26],
+          hex: '#080d1a',
+          glow: 'rgba(56, 189, 248, 0.32)',
+          orbs: [
+            [56, 189, 248],  // Azure
+            [129, 140, 248], // Periwinkle
+            [192, 132, 252], // Lavender
+            [94, 234, 212]   // Ice Mint
+          ],
+          spark: [224, 242, 254]
+        }
+      ];
+
+      let paletteIndex = 0;
+      const currentColors = {
+        bg: [...PALETTES[0].bg],
+        orbs: PALETTES[0].orbs.map((c) => [...c]),
+        spark: [...PALETTES[0].spark]
+      };
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let animId = null;
+
+      const pointer = {
+        x: window.innerWidth * 0.5,
+        y: window.innerHeight * 0.5,
+        targetX: window.innerWidth * 0.5,
+        targetY: window.innerHeight * 0.5,
+        active: false
+      };
+
+      const tilt = {
+        rx: 0,
+        ry: 0,
+        targetRx: 0,
+        targetRy: 0
+      };
+
+      const particles = [];
+      const burstParticles = [];
+      const ripples = [];
+      const meteors = [];
+
+      const autoState = {
+        lastManualSwitch: 0,
+        nextMeteorAt: 2200,
+        nextAmbientRippleAt: 4200,
+        nextNyanAt: 3200,
+        nextSolarAt: 700,
+        nextSatelliteAt: 1600,
+        nextAlienAt: 5200,
+        paletteIntervalMs: 14000
+      };
+
+      // Pixel-art Mini Solar System (Sun, Earth + Moon, planets)
+      const solarState = {
+        active: false,
+        zoneIdx: 0,
+        cx: 0,
+        cy: 0,
+        startTime: 0,
+        duration: 20000,
+        scale: 2.2,
+        tilt: 0.42
+      };
+
+      // Floating Pixel-Art Satellites
+      const satellites = [];
+
+      // Pixel-Art Alien UFO visitor
+      const alienState = {
+        active: false,
+        x: 0,
+        y: 0,
+        startX: 0,
+        startY: 0,
+        hoverX: 0,
+        hoverY: 0,
+        exitX: 0,
+        exitY: 0,
+        startTime: 0,
+        enterDur: 2400,
+        hoverDur: 5200,
+        exitDur: 2000,
+        scale: 2.6,
+        beamSparks: []
+      };
+
+      const nyanState = {
+        active: false,
+        x: -160,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        dir: 1,
+        scale: 3,
+        trail: [],
+        sparkles: []
+      };
+
+      // Gemini (Song Tu) constellation stars (normalized 0..1) and canonical edges
+      const GEMINI_STARS = [
+        { id: 'castor',  x: 0.36, y: 0.12, size: 3.4, major: true,  tint: [219, 234, 254], phase: 0.2 },
+        { id: 'pollux',  x: 0.63, y: 0.19, size: 3.8, major: true,  tint: [254, 240, 199], phase: 1.4 },
+        { id: 'theta',   x: 0.18, y: 0.24, size: 1.8, major: false, tint: [226, 232, 240], phase: 2.3 },
+        { id: 'tau',     x: 0.41, y: 0.27, size: 2.0, major: false, tint: [226, 232, 240], phase: 0.9 },
+        { id: 'iota',    x: 0.50, y: 0.30, size: 1.9, major: false, tint: [226, 232, 240], phase: 3.1 },
+        { id: 'upsilon', x: 0.59, y: 0.34, size: 2.0, major: false, tint: [254, 243, 199], phase: 1.8 },
+        { id: 'kappa',   x: 0.76, y: 0.37, size: 1.9, major: false, tint: [226, 232, 240], phase: 4.2 },
+        { id: 'epsilon', x: 0.33, y: 0.48, size: 2.5, major: false, tint: [254, 243, 199], phase: 2.7 },
+        { id: 'delta',   x: 0.56, y: 0.50, size: 2.4, major: false, tint: [226, 232, 240], phase: 0.6 },
+        { id: 'mu',      x: 0.25, y: 0.68, size: 2.3, major: false, tint: [254, 215, 170], phase: 3.8 },
+        { id: 'eta',     x: 0.17, y: 0.80, size: 2.2, major: false, tint: [254, 215, 170], phase: 5.0 },
+        { id: 'nu',      x: 0.35, y: 0.78, size: 1.9, major: false, tint: [219, 234, 254], phase: 1.1 },
+        { id: 'zeta',    x: 0.54, y: 0.66, size: 2.3, major: false, tint: [254, 243, 199], phase: 4.6 },
+        { id: 'gamma',   x: 0.46, y: 0.86, size: 2.9, major: true,  tint: [224, 242, 254], phase: 2.1 },
+        { id: 'lambda',  x: 0.68, y: 0.64, size: 2.0, major: false, tint: [226, 232, 240], phase: 3.4 },
+        { id: 'xi',      x: 0.63, y: 0.82, size: 2.1, major: false, tint: [226, 232, 240], phase: 5.5 }
+      ];
+
+      const GEMINI_EDGES = [
+        [0, 3],   // Castor -> Tau
+        [3, 2],   // Tau -> Theta (outer arm)
+        [3, 4],   // Tau -> Iota (bridge)
+        [4, 5],   // Iota -> Upsilon (bridge)
+        [3, 7],   // Tau -> Epsilon (torso 1)
+        [7, 9],   // Epsilon -> Mu
+        [9, 10],  // Mu -> Eta (outer foot 1)
+        [7, 11],  // Epsilon -> Nu (inner foot 1)
+        [1, 5],   // Pollux -> Upsilon
+        [5, 6],   // Upsilon -> Kappa (outer arm 2)
+        [5, 8],   // Upsilon -> Delta (torso 2)
+        [8, 12],  // Delta -> Zeta
+        [12, 13], // Zeta -> Gamma/Alhena (inner foot 2)
+        [8, 14],  // Delta -> Lambda
+        [14, 15]  // Lambda -> Xi (outer foot 2)
+      ];
+
+      const orbSeeds = [
+        { ax: 0.28, ay: 0.34, rx: 0.24, ry: 0.22, sx: 0.00024, sy: 0.00019, phase: 0.4, radius: 0.46 },
+        { ax: 0.72, ay: 0.36, rx: 0.22, ry: 0.25, sx: 0.00018, sy: 0.00023, phase: 2.1, radius: 0.44 },
+        { ax: 0.52, ay: 0.72, rx: 0.28, ry: 0.18, sx: 0.00021, sy: 0.00016, phase: 4.0, radius: 0.48 },
+        { ax: 0.50, ay: 0.45, rx: 0.18, ry: 0.16, sx: 0.00015, sy: 0.00022, phase: 5.2, radius: 0.34 }
+      ];
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpRGB(cur, target, t) {
+        cur[0] = lerp(cur[0], target[0], t);
+        cur[1] = lerp(cur[1], target[1], t);
+        cur[2] = lerp(cur[2], target[2], t);
+      }
+
+      function initParticles() {
+        particles.length = 0;
+        const area = width * height;
+        const count = Math.max(42, Math.min(115, Math.floor(area / 14500)));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.32,
+            vy: (Math.random() - 0.5) * 0.32,
+            size: Math.random() * 1.85 + 0.55,
+            baseAlpha: Math.random() * 0.52 + 0.18,
+            twinkleSpeed: Math.random() * 0.002 + 0.0008,
+            twinklePhase: Math.random() * Math.PI * 2,
+            warm: Math.random() < 0.28
+          });
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initParticles();
+        if (reducedMotion) {
+          renderFrame(0);
+        }
+      }
+
+      function spawnRipple(x, y, large) {
+        ripples.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius: large ? Math.min(width, height) * 0.52 : Math.min(width, height) * 0.32,
+          alpha: large ? 0.42 : 0.3,
+          speed: large ? 5.2 : 3.8
+        });
+
+        const pushRange = large ? 280 : 180;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const dx = p.x - x;
+          const dy = p.y - y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < pushRange) {
+            const force = (1 - dist / pushRange) * (large ? 2.6 : 1.7);
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+          }
+        }
+      }
+
+      function spawnBurst(x, y) {
+        const count = reducedMotion ? 0 : 28;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = Math.random() * 3.2 + 1.1;
+          burstParticles.push({
+            x: x + (Math.random() - 0.5) * 80,
+            y: y + (Math.random() - 0.5) * 32,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() * 2.4 + 1.0,
+            life: 1,
+            decay: Math.random() * 0.016 + 0.012
+          });
+        }
+      }
+
+      function getGeminiBounds() {
+        const isCompact = width < 640;
+        const scale = isCompact
+          ? Math.min(width * 0.82, height * 0.46)
+          : Math.min(width * 0.44, height * 0.72);
+        const offsetX = isCompact
+          ? (width - scale) * 0.5
+          : width * 0.54 - scale * 0.35;
+        const offsetY = isCompact
+          ? height * 0.08
+          : (height - scale) * 0.5;
+        return { scale, offsetX, offsetY };
+      }
+
+      // Shared helper for crisp pixel-art blocks
+      function drawPx(gx, gy, gw, gh, s, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(gx * s), Math.round(gy * s), Math.round(gw * s), Math.round(gh * s));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // 1. Pixel-Art Mini Solar System (Sun, Earth + Moon, Mercury, Venus, Mars, Saturn, Neptune)
+      function spawnSolarSystem(time) {
+        if (solarState.active || reducedMotion) {
+          return;
+        }
+        const isCompact = width < 640;
+        const zones = isCompact
+          ? [
+              { x: 0.24, y: 0.20 },
+              { x: 0.76, y: 0.80 },
+              { x: 0.26, y: 0.80 }
+            ]
+          : [
+              { x: 0.17, y: 0.26 },
+              { x: 0.83, y: 0.75 },
+              { x: 0.18, y: 0.76 },
+              { x: 0.82, y: 0.24 }
+            ];
+        const zone = zones[solarState.zoneIdx % zones.length];
+        solarState.zoneIdx += 1;
+        solarState.active = true;
+        solarState.cx = width * zone.x;
+        solarState.cy = height * zone.y;
+        solarState.startTime = time;
+        solarState.duration = 19000 + Math.random() * 5000;
+        solarState.scale = isCompact ? 1.85 : 2.35;
+        solarState.tilt = 0.38 + (solarState.zoneIdx % 2) * 0.08;
+      }
+
+      function drawSolarSystem(time) {
+        if (!solarState.active || reducedMotion) {
+          return;
+        }
+        const elapsed = time - solarState.startTime;
+        if (elapsed >= solarState.duration) {
+          solarState.active = false;
+          autoState.nextSolarAt = time + 6500 + Math.random() * 4500;
+          return;
+        }
+
+        const fadeDur = 2600;
+        let alpha = 1;
+        if (elapsed < fadeDur) {
+          alpha = easeInOutCubic(elapsed / fadeDur);
+        } else if (elapsed > solarState.duration - fadeDur) {
+          alpha = easeInOutCubic((solarState.duration - elapsed) / fadeDur);
+        }
+
+        const s = solarState.scale;
+        const driftX = Math.sin(time * 0.00028) * 10;
+        const driftY = Math.cos(time * 0.00022) * 8;
+        const cx = solarState.cx + driftX;
+        const cy = solarState.cy + driftY;
+        const tilt = solarState.tilt;
+
+        const planets = [
+          { name: 'mercury', r: 19 * s, speed: 0.0019, phase: 0.6, size: 1.5, kind: 'mercury' },
+          { name: 'venus',   r: 28 * s, speed: 0.0013, phase: 2.4, size: 2.0, kind: 'venus' },
+          { name: 'earth',   r: 40 * s, speed: 0.00095, phase: 4.1, size: 2.8, kind: 'earth' },
+          { name: 'mars',    r: 52 * s, speed: 0.00072, phase: 1.2, size: 2.1, kind: 'mars' },
+          { name: 'saturn',  r: 67 * s, speed: 0.00048, phase: 5.2, size: 2.7, kind: 'saturn' },
+          { name: 'neptune', r: 81 * s, speed: 0.00033, phase: 3.1, size: 2.2, kind: 'neptune' }
+        ];
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.translate(cx, cy);
+
+        // Soft solar corona glow
+        const sunGlow = ctx.createRadialGradient(0, 0, s * 2, 0, 0, s * 26);
+        sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+        sunGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.12)');
+        sunGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle dotted pixel orbit rings
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 4]);
+        for (let i = 0; i < planets.length; i++) {
+          const p = planets[i];
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * tilt, -0.18, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Compute planet positions and depth-sort around the Sun
+        const rot = -0.18;
+        const cosR = Math.cos(rot);
+        const sinR = Math.sin(rot);
+        const renderList = [{ kind: 'sun', x: 0, y: 0, depth: 0 }];
+
+        for (let i = 0; i < planets.length; i++) {
+          const p = planets[i];
+          const ang = time * p.speed + p.phase;
+          const lx = Math.cos(ang) * p.r;
+          const ly = Math.sin(ang) * p.r * tilt;
+          const pxPos = lx * cosR - ly * sinR;
+          const pyPos = lx * sinR + ly * cosR;
+          renderList.push({ kind: p.kind, x: pxPos, y: pyPos, depth: Math.sin(ang), size: p.size });
+        }
+
+        renderList.sort((a, b) => a.depth - b.depth);
+
+        const pulseStep = Math.floor(time / 320) % 2;
+
+        for (let i = 0; i < renderList.length; i++) {
+          const item = renderList[i];
+          ctx.save();
+          ctx.translate(item.x, item.y);
+
+          if (item.kind === 'sun') {
+            // Pixel-art Sun with animated rays
+            const rayLen = pulseStep === 0 ? 2 : 3;
+            drawPx(-1, -7 - rayLen, 2, rayLen, s, '#fde047');
+            drawPx(-1, 7, 2, rayLen, s, '#fde047');
+            drawPx(-7 - rayLen, -1, rayLen, 2, s, '#fde047');
+            drawPx(7, -1, rayLen, 2, s, '#fde047');
+            if (pulseStep === 1) {
+              drawPx(-6, -6, 2, 2, s, '#fb923c');
+              drawPx(4, -6, 2, 2, s, '#fb923c');
+              drawPx(-6, 4, 2, 2, s, '#fb923c');
+              drawPx(4, 4, 2, 2, s, '#fb923c');
+            }
+            // Sun body
+            drawPx(-5, -6, 10, 12, s, '#ea580c');
+            drawPx(-6, -5, 12, 10, s, '#ea580c');
+            drawPx(-5, -5, 10, 10, s, '#f59e0b');
+            drawPx(-4, -4, 8, 8, s, '#facc15');
+            drawPx(-2, -3, 4, 4, s, '#fef08a');
+            drawPx(-2, -2, 2, 2, s, '#ffffff');
+          } else if (item.kind === 'earth') {
+            // Pixel-art Earth with blue ocean, green continents, white cloud, and orbiting Moon
+            const es = s * 0.9;
+            drawPx(-4, -5, 8, 10, es, '#1e3a8a');
+            drawPx(-5, -4, 10, 8, es, '#1e3a8a');
+            drawPx(-4, -4, 8, 8, es, '#2563eb');
+            drawPx(-3, -3, 6, 6, es, '#38bdf8');
+            // Pixel continents
+            drawPx(-3, -2, 3, 2, es, '#22c55e');
+            drawPx(-2, 0, 2, 2, es, '#4ade80');
+            drawPx(1, -2, 2, 3, es, '#22c55e');
+            drawPx(1, 1, 2, 2, es, '#16a34a');
+            // White cloud & polar ice
+            drawPx(-2, -4, 4, 1, es, '#f8fafc');
+            drawPx(-1, -1, 2, 1, es, 'rgba(255,255,255,0.85)');
+
+            // Orbiting tiny pixel Moon
+            const mAng = time * 0.0042;
+            const mx = Math.cos(mAng) * 9.5 * es;
+            const my = Math.sin(mAng) * 5.2 * es;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(Math.round(mx - es), Math.round(my - es), Math.round(es * 2), Math.round(es * 2));
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(Math.round(mx), Math.round(my), Math.round(es), Math.round(es));
+          } else if (item.kind === 'saturn') {
+            // Pixel-art Saturn with tilted ring
+            const ss = s * 0.85;
+            // Back ring
+            drawPx(-8, -1, 16, 2, ss, '#fde68a');
+            // Planet core
+            drawPx(-3.5, -4, 7, 8, ss, '#b45309');
+            drawPx(-4, -3, 8, 6, ss, '#d97706');
+            drawPx(-3, -3, 6, 5, ss, '#fbbf24');
+            drawPx(-2, -2, 4, 2, ss, '#fef3c7');
+            // Front ring accent
+            drawPx(-7, 0, 14, 1.5, ss, '#f59e0b');
+            drawPx(-5, 1, 10, 1, ss, '#fef08a');
+          } else if (item.kind === 'mars') {
+            const ms = s * 0.75;
+            drawPx(-3, -3, 6, 6, ms, '#991b1b');
+            drawPx(-2.5, -2.5, 5, 5, ms, '#ef4444');
+            drawPx(-1.5, -2, 2.5, 2, ms, '#fb923c');
+            drawPx(-1, -3, 2, 1, ms, '#f8fafc');
+          } else if (item.kind === 'venus') {
+            const vs = s * 0.72;
+            drawPx(-3, -3, 6, 6, vs, '#b45309');
+            drawPx(-2.5, -2.5, 5, 5, vs, '#fbbf24');
+            drawPx(-1.5, -1.5, 3, 2, vs, '#fef3c7');
+          } else if (item.kind === 'neptune') {
+            const ns = s * 0.78;
+            drawPx(-3, -3, 6, 6, ns, '#1d4ed8');
+            drawPx(-2.5, -2.5, 5, 5, ns, '#3b82f6');
+            drawPx(-1.5, -1.5, 3, 2, ns, '#93c5fd');
+          } else {
+            // Mercury
+            const mcs = s * 0.65;
+            drawPx(-2, -2, 4, 4, mcs, '#64748b');
+            drawPx(-1.5, -1.5, 3, 3, mcs, '#cbd5e1');
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // 2. Floating Pixel-Art Satellites
+      function spawnSatellite(time) {
+        if (satellites.length >= 2 || reducedMotion) {
+          return;
+        }
+        const fromLeft = Math.random() < 0.5;
+        const upperBand = Math.random() < 0.55;
+        const yBase = upperBand
+          ? height * (0.14 + Math.random() * 0.16)
+          : height * (0.72 + Math.random() * 0.16);
+        const speed = (width < 640 ? 0.42 : 0.62) + Math.random() * 0.25;
+        satellites.push({
+          x: fromLeft ? -70 : width + 70,
+          y: yBase,
+          vx: fromLeft ? speed : -speed,
+          vy: (Math.random() - 0.5) * 0.14,
+          rot: (Math.random() - 0.5) * 0.35,
+          rotSpeed: (Math.random() - 0.5) * 0.0025,
+          scale: width < 640 ? 1.9 : 2.35,
+          phase: Math.random() * Math.PI * 2,
+          bornAt: time,
+          life: 0,
+          maxLife: 18000 + Math.random() * 7000,
+          variant: Math.random() < 0.5 ? 0 : 1
+        });
+      }
+
+      function drawSatellites(time) {
+        if (reducedMotion || satellites.length === 0) {
+          return;
+        }
+        for (let i = satellites.length - 1; i >= 0; i--) {
+          const sat = satellites[i];
+          const age = time - sat.bornAt;
+          sat.x += sat.vx;
+          sat.y += sat.vy + Math.sin(time * 0.0014 + sat.phase) * 0.18;
+          sat.rot += sat.rotSpeed;
+
+          const margin = 120;
+          if (age > sat.maxLife || sat.x < -margin || sat.x > width + margin || sat.y < -margin || sat.y > height + margin) {
+            satellites.splice(i, 1);
+            continue;
+          }
+
+          const fadeDur = 2200;
+          let alpha = 0.9;
+          if (age < fadeDur) {
+            alpha *= age / fadeDur;
+          } else if (age > sat.maxLife - fadeDur) {
+            alpha *= (sat.maxLife - age) / fadeDur;
+          }
+
+          const s = sat.scale;
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.translate(sat.x, sat.y);
+          ctx.rotate(sat.rot);
+
+          // Subtle glow
+          const glow = ctx.createRadialGradient(0, 0, s, 0, 0, s * 11);
+          glow.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Left & right solar panel wings
+          drawPx(-12, -3, 7, 6, s, '#1f2937');
+          drawPx(-11.2, -2.2, 5.4, 4.4, s, '#1d4ed8');
+          drawPx(-9.4, -2.2, 0.7, 4.4, s, '#38bdf8');
+          drawPx(-7.6, -2.2, 0.7, 4.4, s, '#38bdf8');
+          drawPx(-11.2, -0.3, 5.4, 0.6, s, '#38bdf8');
+
+          drawPx(5, -3, 7, 6, s, '#1f2937');
+          drawPx(5.8, -2.2, 5.4, 4.4, s, '#1d4ed8');
+          drawPx(7.6, -2.2, 0.7, 4.4, s, '#38bdf8');
+          drawPx(9.4, -2.2, 0.7, 4.4, s, '#38bdf8');
+          drawPx(5.8, -0.3, 5.4, 0.6, s, '#38bdf8');
+
+          // Connector struts
+          drawPx(-5, -0.7, 2, 1.4, s, '#94a3b8');
+          drawPx(3, -0.7, 2, 1.4, s, '#94a3b8');
+
+          // Satellite body
+          drawPx(-3.2, -3.5, 6.4, 7, s, '#1f2937');
+          drawPx(-2.4, -2.7, 4.8, 5.4, s, '#cbd5e1');
+          drawPx(-2.4, -0.8, 4.8, 2.0, s, '#f59e0b');
+          drawPx(-1.8, -2.2, 1.5, 1.2, s, '#f8fafc');
+
+          // Top antenna dish
+          drawPx(-0.5, -6, 1, 2.5, s, '#94a3b8');
+          drawPx(-2, -7.2, 4, 1.4, s, '#e2e8f0');
+
+          // Blinking telemetry LED + subtle radio pulse
+          const blink = Math.floor((time + sat.phase * 1000) / 550) % 2 === 0;
+          drawPx(-0.6, -8.2, 1.2, 1.2, s, blink ? (sat.variant === 0 ? '#f43f5e' : '#38bdf8') : '#475569');
+
+          const pingPhase = ((time + sat.phase * 1200) % 3200) / 3200;
+          if (pingPhase < 0.45) {
+            const pr = pingPhase / 0.45;
+            ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - pr) * 0.45).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(0, -8 * s, (2 + pr * 7) * s, -Math.PI * 0.8, -Math.PI * 0.2);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // 3. Pixel-Art Alien in Classic Retro UFO
+      function spawnAlien(time) {
+        if (alienState.active || reducedMotion) {
+          return;
+        }
+        const fromLeft = Math.random() < 0.5;
+        const isCompact = width < 640;
+        const hoverX = fromLeft
+          ? width * (isCompact ? 0.72 : 0.78)
+          : width * (isCompact ? 0.28 : 0.22);
+        const hoverY = height * (Math.random() < 0.5 ? 0.24 : 0.75);
+
+        alienState.active = true;
+        alienState.startTime = time;
+        alienState.startX = fromLeft ? -110 : width + 110;
+        alienState.startY = hoverY - 50;
+        alienState.hoverX = hoverX;
+        alienState.hoverY = hoverY;
+        alienState.exitX = fromLeft ? width + 130 : -130;
+        alienState.exitY = hoverY - 85;
+        alienState.x = alienState.startX;
+        alienState.y = alienState.startY;
+        alienState.scale = isCompact ? 2.1 : 2.65;
+        alienState.beamSparks = [];
+      }
+
+      function drawAlien(time) {
+        if (!alienState.active || reducedMotion) {
+          return;
+        }
+        const elapsed = time - alienState.startTime;
+        const totalDur = alienState.enterDur + alienState.hoverDur + alienState.exitDur;
+        if (elapsed >= totalDur) {
+          alienState.active = false;
+          autoState.nextAlienAt = time + 15000 + Math.random() * 9000;
+          return;
+        }
+
+        let alpha = 1;
+        let tiltAngle = 0;
+        let beamAlpha = 0;
+
+        if (elapsed < alienState.enterDur) {
+          const t = easeInOutCubic(elapsed / alienState.enterDur);
+          alienState.x = lerp(alienState.startX, alienState.hoverX, t);
+          alienState.y = lerp(alienState.startY, alienState.hoverY, t);
+          alpha = Math.min(1, t * 1.6);
+          tiltAngle = (alienState.hoverX > alienState.startX ? 1 : -1) * (1 - t) * 0.22;
+        } else if (elapsed < alienState.enterDur + alienState.hoverDur) {
+          const ht = (elapsed - alienState.enterDur) / alienState.hoverDur;
+          alienState.x = alienState.hoverX + Math.sin(time * 0.0022) * 14;
+          alienState.y = alienState.hoverY + Math.cos(time * 0.0031) * 7;
+          tiltAngle = Math.sin(time * 0.0022) * 0.08;
+          // Gently activate tractor beam during the middle of the hover
+          if (ht > 0.16 && ht < 0.84) {
+            const bLocal = (ht - 0.16) / 0.68;
+            beamAlpha = Math.sin(bLocal * Math.PI) * 0.42;
+          }
+        } else {
+          const t = easeInOutCubic((elapsed - alienState.enterDur - alienState.hoverDur) / alienState.exitDur);
+          alienState.x = lerp(alienState.hoverX, alienState.exitX, t);
+          alienState.y = lerp(alienState.hoverY, alienState.exitY, t);
+          alpha = Math.max(0, 1 - t * 1.15);
+          tiltAngle = (alienState.exitX > alienState.hoverX ? 1 : -1) * t * 0.28;
+        }
+
+        const s = alienState.scale;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.max(0, alpha * 0.96);
+        ctx.translate(alienState.x, alienState.y);
+
+        // Translucent emerald tractor beam while hovering
+        if (beamAlpha > 0.01) {
+          const beamH = 26 * s;
+          const bGrad = ctx.createLinearGradient(0, 4 * s, 0, 4 * s + beamH);
+          bGrad.addColorStop(0, `rgba(74, 222, 128, ${beamAlpha.toFixed(3)})`);
+          bGrad.addColorStop(1, 'rgba(74, 222, 128, 0)');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.moveTo(-4 * s, 4 * s);
+          ctx.lineTo(4 * s, 4 * s);
+          ctx.lineTo(13 * s, 4 * s + beamH);
+          ctx.lineTo(-13 * s, 4 * s + beamH);
+          ctx.closePath();
+          ctx.fill();
+
+          if (Math.random() < 0.28) {
+            alienState.beamSparks.push({
+              x: (Math.random() - 0.5) * 14 * s,
+              y: 4 * s + beamH * (0.65 + Math.random() * 0.35),
+              vy: -(0.6 + Math.random() * 0.7),
+              life: 1
+            });
+          }
+        }
+
+        // Rising tractor beam pixel sparkles
+        for (let i = alienState.beamSparks.length - 1; i >= 0; i--) {
+          const sp = alienState.beamSparks[i];
+          sp.y += sp.vy;
+          sp.x *= 0.97;
+          sp.life -= 0.025;
+          if (sp.life <= 0 || sp.y < 4 * s) {
+            alienState.beamSparks.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(167, 243, 208, ${(sp.life * 0.85).toFixed(3)})`;
+          ctx.fillRect(Math.round(sp.x), Math.round(sp.y), Math.round(s * 0.9), Math.round(s * 0.9));
+        }
+
+        ctx.rotate(tiltAngle);
+
+        // Soft UFO ambient glow
+        const ufoGlow = ctx.createRadialGradient(0, 0, s, 0, 0, s * 13);
+        ufoGlow.addColorStop(0, 'rgba(74, 222, 128, 0.22)');
+        ufoGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = ufoGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glass dome outline & tint
+        drawPx(-5.5, -7.5, 11, 7.5, s, '#1f2937');
+        drawPx(-4.5, -6.5, 9, 6.5, s, 'rgba(186, 230, 253, 0.42)');
+
+        // Cute green pixel Alien inside the dome
+        const antWave = Math.floor(time / 240) % 2;
+        const blinking = (time % 3400) > 3220;
+        // Antennae
+        drawPx(-2.6, -6.4 - antWave * 0.4, 1, 1.6, s, '#4ade80');
+        drawPx(1.6, -6.4 + antWave * 0.4, 1, 1.6, s, '#4ade80');
+        // Alien head & shoulders
+        drawPx(-3, -5, 6, 4.2, s, '#22c55e');
+        drawPx(-2.2, -4.4, 4.4, 3.2, s, '#4ade80');
+        drawPx(-2, -1, 4, 1.4, s, '#16a34a');
+        // Big expressive alien eyes
+        if (blinking) {
+          drawPx(-2.1, -3.1, 1.6, 0.6, s, '#0f172a');
+          drawPx(0.5, -3.1, 1.6, 0.6, s, '#0f172a');
+        } else {
+          drawPx(-2.1, -3.7, 1.6, 1.7, s, '#0f172a');
+          drawPx(-1.9, -3.5, 0.6, 0.6, s, '#ffffff');
+          drawPx(0.5, -3.7, 1.6, 1.7, s, '#0f172a');
+          drawPx(0.7, -3.5, 0.6, 0.6, s, '#ffffff');
+        }
+
+        // Glass dome shine highlight
+        drawPx(-3.8, -5.8, 1.2, 2.4, s, 'rgba(255, 255, 255, 0.65)');
+
+        // Saucer metallic hull
+        drawPx(-9.5, -0.5, 19, 4.5, s, '#1f2937');
+        drawPx(-8.5, 0.2, 17, 3.0, s, '#94a3b8');
+        drawPx(-7.5, 0.4, 15, 1.2, s, '#e2e8f0');
+        // Bottom thruster base
+        drawPx(-5.5, 3.5, 11, 2, s, '#1f2937');
+        drawPx(-4.5, 3.8, 9, 1.2, s, '#64748b');
+
+        // Chasing colorful UFO rim lights
+        const rimColors = ['#f43f5e', '#fbbf24', '#38bdf8', '#4ade80'];
+        const rimShift = Math.floor(time / 160);
+        const rimPositions = [-6.5, -2.5, 1.5, 5.5];
+        for (let r = 0; r < rimPositions.length; r++) {
+          const c = rimColors[(r + rimShift) % rimColors.length];
+          drawPx(rimPositions[r], 1.5, 1.4, 1.2, s, c);
+        }
+
+        ctx.restore();
+      }
+
+      function spawnNyanCat() {
+        if (nyanState.active || reducedMotion) {
+          return;
+        }
+        const g = getGeminiBounds();
+        const dir = Math.random() < 0.7 ? 1 : -1;
+        const targetX = g.offsetX + g.scale * (0.42 + Math.random() * 0.22);
+        const targetY = g.offsetY + g.scale * (0.20 + Math.random() * 0.48);
+        const startX = dir === 1 ? -140 : width + 140;
+        const startY = targetY + (Math.random() - 0.5) * Math.min(180, height * 0.24);
+        const speed = width < 640 ? 3.2 : 4.3;
+        const dx = targetX - startX;
+        const dy = targetY - startY;
+        const dist = Math.hypot(dx, dy) || 1;
+
+        nyanState.active = true;
+        nyanState.dir = dir;
+        nyanState.x = startX;
+        nyanState.y = startY;
+        nyanState.vx = (dx / dist) * speed;
+        nyanState.vy = (dy / dist) * speed;
+        nyanState.scale = width < 640 ? 2.4 : 3.0;
+        nyanState.trail = [];
+        nyanState.sparkles = [];
+      }
+
+      function drawNyanCat(time) {
+        if (!nyanState.active || reducedMotion) {
+          return;
+        }
+
+        // Update position with gentle playful bobbing
+        nyanState.x += nyanState.vx;
+        nyanState.y += nyanState.vy;
+        const bob = Math.sin(time * 0.016) * 2.6;
+        const curX = nyanState.x;
+        const curY = nyanState.y + bob;
+        const s = nyanState.scale;
+        const dir = nyanState.dir;
+
+        // Record rainbow trail points
+        nyanState.trail.push({ x: curX - dir * s * 6, y: curY });
+        if (nyanState.trail.length > 42) {
+          nyanState.trail.shift();
+        }
+
+        // Occasionally emit cute pixel star sparkles behind Nyan Cat
+        if (Math.random() < 0.35) {
+          nyanState.sparkles.push({
+            x: curX - dir * (s * 8 + Math.random() * s * 22),
+            y: curY + (Math.random() - 0.5) * s * 14,
+            life: 1,
+            decay: 0.025 + Math.random() * 0.015,
+            size: s * (0.65 + Math.random() * 0.55)
+          });
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+
+        // 1. Wavy 6-color rainbow trail
+        const RAINBOW = ['#ff2a2a', '#ff9900', '#ffee00', '#33dd33', '#0099ff', '#7733ff'];
+        const bandH = s * 1.45;
+        const totalH = bandH * RAINBOW.length;
+        const trailLen = nyanState.trail.length;
+
+        if (trailLen > 2) {
+          for (let i = 1; i < trailLen; i++) {
+            const p0 = nyanState.trail[i - 1];
+            const p1 = nyanState.trail[i];
+            const frac = i / trailLen;
+            const wave0 = Math.sin((i - 1) * 0.65 - time * 0.014) * s * 0.85;
+            const wave1 = Math.sin(i * 0.65 - time * 0.014) * s * 0.85;
+
+            ctx.globalAlpha = frac * 0.82;
+            for (let b = 0; b < RAINBOW.length; b++) {
+              const yOff = -totalH * 0.5 + (b + 0.5) * bandH;
+              ctx.strokeStyle = RAINBOW[b];
+              ctx.lineWidth = bandH + 0.6;
+              ctx.lineCap = 'butt';
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y + yOff + wave0);
+              ctx.lineTo(p1.x, p1.y + yOff + wave1);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 2. Pixel star sparkles
+        for (let i = nyanState.sparkles.length - 1; i >= 0; i--) {
+          const sp = nyanState.sparkles[i];
+          sp.life -= sp.decay;
+          if (sp.life <= 0) {
+            nyanState.sparkles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = sp.life * 0.9;
+          ctx.fillStyle = '#ffffff';
+          const sz = sp.size;
+          ctx.fillRect(sp.x - sz * 0.5, sp.y - sz * 1.6, sz, sz * 3.2);
+          ctx.fillRect(sp.x - sz * 1.6, sp.y - sz * 0.5, sz * 3.2, sz);
+        }
+
+        // 3. Pixel-art Nyan Cat sprite
+        ctx.globalAlpha = 0.96;
+        ctx.translate(curX, curY);
+        const angle = Math.atan2(nyanState.vy, Math.abs(nyanState.vx)) * 0.35;
+        ctx.scale(dir, 1);
+        ctx.rotate(angle);
+
+        const px = (gx, gy, gw, gh, color) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.round(gx * s), Math.round(gy * s), Math.round(gw * s), Math.round(gh * s));
+        };
+
+        const step = Math.floor(time / 120) % 2;
+
+        // Soft cosmic glow behind sprite
+        const glow = ctx.createRadialGradient(0, 0, s, 0, 0, s * 13);
+        glow.addColorStop(0, 'rgba(255, 160, 220, 0.24)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wagging pixel tail (left side)
+        const tailY = step === 0 ? -1 : 1;
+        px(-10, tailY, 3, 2, '#1f2937');
+        px(-9, tailY - 1, 3, 2, '#9ca3af');
+        px(-11, tailY - 2, 2, 2, '#9ca3af');
+
+        // Animated tiny paws
+        const pawShift = step === 0 ? 0 : 1;
+        px(-6 + pawShift, 5, 2, 2.5, '#6b7280');
+        px(-2 + pawShift, 5, 2, 2.5, '#6b7280');
+        px(2 - pawShift, 5, 2, 2.5, '#9ca3af');
+        px(5 - pawShift, 5, 2, 2.5, '#9ca3af');
+
+        // Pop-Tart body: outline, crust, strawberry frosting
+        px(-7.5, -5.5, 13, 11, '#1f2937');
+        px(-6.5, -4.5, 11, 9, '#f3c68f');
+        px(-5.5, -3.5, 9, 7, '#ff8ac7');
+
+        // Sprinkles
+        px(-4, -2.5, 1.2, 1.2, '#ff2e88');
+        px(-1, -1.5, 1.2, 1.2, '#ff2e88');
+        px(1.5, -2.5, 1.2, 1.2, '#ff2e88');
+        px(-3.5, 1.2, 1.2, 1.2, '#ff2e88');
+        px(0.5, 1.6, 1.2, 1.2, '#ff2e88');
+        px(-1.5, 0.2, 1.2, 1.2, '#ff2e88');
+
+        // Cat head (right side)
+        const headBob = step === 0 ? 0 : -0.4;
+        // Ears
+        px(3.5, -5.2 + headBob, 2.5, 2.5, '#1f2937');
+        px(4.1, -4.6 + headBob, 1.4, 1.6, '#9ca3af');
+        px(8.0, -5.2 + headBob, 2.5, 2.5, '#1f2937');
+        px(8.5, -4.6 + headBob, 1.4, 1.6, '#9ca3af');
+
+        // Head block
+        px(3, -3.2 + headBob, 8, 7.2, '#1f2937');
+        px(3.8, -2.4 + headBob, 6.4, 5.6, '#9ca3af');
+
+        // Eyes with tiny white shine
+        px(5.0, -0.8 + headBob, 1.3, 1.4, '#111827');
+        px(5.0, -0.8 + headBob, 0.55, 0.55, '#ffffff');
+        px(8.1, -0.8 + headBob, 1.3, 1.4, '#111827');
+        px(8.1, -0.8 + headBob, 0.55, 0.55, '#ffffff');
+
+        // Rosy cheeks & mouth
+        px(4.1, 1.1 + headBob, 1.2, 1.0, '#ff8fb8');
+        px(8.9, 1.1 + headBob, 1.2, 1.0, '#ff8fb8');
+        px(6.6, 1.0 + headBob, 1.1, 0.9, '#1f2937');
+
+        ctx.restore();
+
+        // Deactivate once fully off-screen
+        const offMargin = 240;
+        if (
+          (dir === 1 && nyanState.x > width + offMargin) ||
+          (dir === -1 && nyanState.x < -offMargin) ||
+          nyanState.y < -offMargin ||
+          nyanState.y > height + offMargin
+        ) {
+          nyanState.active = false;
+          nyanState.trail = [];
+        }
+      }
+
+      function spawnMeteor() {
+        const fromLeft = Math.random() < 0.6;
+        const startX = fromLeft ? Math.random() * width * 0.65 : width * (0.35 + Math.random() * 0.65);
+        const startY = Math.random() * height * 0.35;
+        const angle = fromLeft ? (Math.PI * 0.14 + Math.random() * 0.16) : (Math.PI * 0.70 + Math.random() * 0.16);
+        const speed = 10 + Math.random() * 6;
+        meteors.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          length: 90 + Math.random() * 90,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.008
+        });
+      }
+
+      function drawGeminiConstellation(time, sparkR, sparkG, sparkB) {
+        const { scale, offsetX, offsetY } = getGeminiBounds();
+
+        const parallaxX = reducedMotion
+          ? 0
+          : (pointer.active
+            ? ((pointer.x / Math.max(width, 1)) - 0.5) * -18
+            : Math.sin(time * 0.0003) * 8);
+        const parallaxY = reducedMotion
+          ? 0
+          : (pointer.active
+            ? ((pointer.y / Math.max(height, 1)) - 0.5) * -14
+            : Math.cos(time * 0.00025) * 6);
+
+        const pts = new Array(GEMINI_STARS.length);
+        for (let i = 0; i < GEMINI_STARS.length; i++) {
+          const s = GEMINI_STARS[i];
+          pts[i] = {
+            x: offsetX + s.x * scale + parallaxX,
+            y: offsetY + s.y * scale + parallaxY,
+            star: s
+          };
+        }
+
+        // Autonomous light pulse wave traveling periodically down the twins (every 7.5s)
+        const pulseCycle = reducedMotion ? -1 : ((time % 7500) / 7500);
+        const pulseY = pulseCycle >= 0 && pulseCycle < 0.55 ? (pulseCycle / 0.55) : -1;
+
+        // Draw constellation lines
+        const baseLineAlpha = 0.20 + (reducedMotion ? 0 : 0.06 * Math.sin(time * 0.0008));
+        ctx.lineCap = 'round';
+        for (let e = 0; e < GEMINI_EDGES.length; e++) {
+          const a = pts[GEMINI_EDGES[e][0]];
+          const b = pts[GEMINI_EDGES[e][1]];
+          const midNormY = (a.star.y + b.star.y) * 0.5;
+          let boost = 0;
+          if (pulseY >= 0) {
+            const dPulse = Math.abs(midNormY - pulseY);
+            if (dPulse < 0.18) {
+              boost = (1 - dPulse / 0.18) * 0.36;
+            }
+          }
+
+          const alpha = baseLineAlpha + boost;
+          const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          grad.addColorStop(0, `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${(alpha * 0.85).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(226, 232, 240, ${(alpha * 1.1).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${(alpha * 0.85).toFixed(3)})`);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = boost > 0.05 ? 1.25 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        // Draw stars with soft halos and 4-point diffraction glints for major stars
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const s = p.star;
+          const twinkle = reducedMotion
+            ? 0.92
+            : 0.72 + 0.28 * Math.sin(time * 0.0022 + s.phase);
+
+          let pulseBoost = 0;
+          if (pulseY >= 0) {
+            const dPulse = Math.abs(s.y - pulseY);
+            if (dPulse < 0.14) {
+              pulseBoost = (1 - dPulse / 0.14) * 0.45;
+            }
+          }
+
+          let hoverBoost = 0;
+          if (pointer.active) {
+            const pDist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+            if (pDist < 120) {
+              hoverBoost = (1 - pDist / 120) * 0.45;
+            }
+          }
+
+          const intensity = Math.min(1.4, twinkle + pulseBoost + hoverBoost);
+          const haloRadius = s.size * (s.major ? 6.5 : 4.2) * (0.9 + intensity * 0.18);
+          const [tr, tg, tb] = s.tint;
+
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloRadius);
+          halo.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, 0.75 * intensity).toFixed(3)})`);
+          halo.addColorStop(0.28, `rgba(${tr}, ${tg}, ${tb}, ${Math.min(0.55, 0.36 * intensity).toFixed(3)})`);
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, haloRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bright core
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, 0.85 * intensity).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, s.size * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Delicate 4-point star flare on Castor, Pollux, and Alhena
+          if (s.major) {
+            const flareLen = s.size * (4.4 + intensity * 1.8);
+            const flareAlpha = Math.min(0.75, 0.42 * intensity);
+            ctx.strokeStyle = `rgba(${tr}, ${tg}, ${tb}, ${flareAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(p.x - flareLen, p.y);
+            ctx.lineTo(p.x + flareLen, p.y);
+            ctx.moveTo(p.x, p.y - flareLen);
+            ctx.lineTo(p.x, p.y + flareLen);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawAuroraRibbons(time) {
+        const ribbonConfigs = [
+          { yBase: 0.32, amp: 52, freq: 0.0022, speed: 0.00045, thickness: 140, colorIdx: 0, alpha: 0.12 },
+          { yBase: 0.56, amp: 64, freq: 0.0018, speed: -0.00038, thickness: 165, colorIdx: 1, alpha: 0.10 },
+          { yBase: 0.70, amp: 44, freq: 0.0026, speed: 0.00032, thickness: 120, colorIdx: 2, alpha: 0.09 }
+        ];
+
+        for (let r = 0; r < ribbonConfigs.length; r++) {
+          const cfg = ribbonConfigs[r];
+          const col = currentColors.orbs[cfg.colorIdx];
+          const yCenter = height * cfg.yBase;
+
+          ctx.beginPath();
+          const step = Math.max(24, Math.floor(width / 36));
+          for (let x = -step; x <= width + step; x += step) {
+            const wave1 = Math.sin(x * cfg.freq + time * cfg.speed + r * 1.7) * cfg.amp;
+            const wave2 = Math.cos(x * cfg.freq * 0.55 - time * cfg.speed * 0.7 + r) * (cfg.amp * 0.45);
+            const y = yCenter + wave1 + wave2;
+            if (x === -step) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+
+          const grad = ctx.createLinearGradient(0, yCenter - cfg.thickness, 0, yCenter + cfg.thickness);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          grad.addColorStop(0.5, `rgba(${Math.round(col[0])}, ${Math.round(col[1])}, ${Math.round(col[2])}, ${cfg.alpha})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = cfg.thickness;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+
+      function applyPalette(index, x, y, withBurst) {
+        paletteIndex = index % PALETTES.length;
+        const target = PALETTES[paletteIndex];
+        root.style.setProperty('--bg-base', target.hex);
+        root.style.setProperty('--glow-color', target.glow);
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', target.hex);
+        }
+        if (withBurst) {
+          spawnRipple(x, y, true);
+          spawnBurst(x, y);
+        } else {
+          spawnRipple(width * 0.5, height * 0.5, false);
+        }
+        if (reducedMotion) {
+          currentColors.bg = [...target.bg];
+          currentColors.orbs = target.orbs.map((c) => [...c]);
+          currentColors.spark = [...target.spark];
+          renderFrame(0);
+        }
+      }
+
+      function cyclePalette(x, y) {
+        autoState.lastManualSwitch = performance.now();
+        applyPalette(paletteIndex + 1, x, y, true);
+      }
+
+      function renderFrame(time) {
+        const target = PALETTES[paletteIndex];
+        lerpRGB(currentColors.bg, target.bg, 0.025);
+        lerpRGB(currentColors.spark, target.spark, 0.03);
+        for (let i = 0; i < 4; i++) {
+          lerpRGB(currentColors.orbs[i], target.orbs[i], 0.025);
+        }
+
+        // Smooth pointer tracking
+        pointer.x = lerp(pointer.x, pointer.targetX, 0.08);
+        pointer.y = lerp(pointer.y, pointer.targetY, 0.08);
+
+        // Autonomous ambient timeline (palette drift, meteors, soft center pulse)
+        if (!reducedMotion && time > 0) {
+          if (time - autoState.lastManualSwitch >= autoState.paletteIntervalMs) {
+            autoState.lastManualSwitch = time;
+            applyPalette(paletteIndex + 1, width * 0.5, height * 0.5, false);
+          }
+
+          if (time >= autoState.nextMeteorAt) {
+            spawnMeteor();
+            autoState.nextMeteorAt = time + 3200 + Math.random() * 3800;
+          }
+
+          if (time >= autoState.nextAmbientRippleAt) {
+            spawnRipple(width * 0.5, height * 0.5, false);
+            autoState.nextAmbientRippleAt = time + 5600 + Math.random() * 3200;
+          }
+
+          if (!nyanState.active && time >= autoState.nextNyanAt) {
+            spawnNyanCat();
+            autoState.nextNyanAt = time + 13000 + Math.random() * 8000;
+          }
+
+          if (!solarState.active && time >= autoState.nextSolarAt) {
+            spawnSolarSystem(time);
+          }
+
+          if (satellites.length < 2 && time >= autoState.nextSatelliteAt) {
+            spawnSatellite(time);
+            autoState.nextSatelliteAt = time + 7500 + Math.random() * 6500;
+          }
+
+          if (!alienState.active && time >= autoState.nextAlienAt) {
+            spawnAlien(time);
+          }
+        }
+
+        // Smooth 3D card tilt (gentle autonomous float when idle)
+        if (!reducedMotion) {
+          const idleRx = pointer.active ? tilt.targetRx : Math.sin(time * 0.00055) * 2.4;
+          const idleRy = pointer.active ? tilt.targetRy : Math.cos(time * 0.00042) * 3.1;
+          const floatY = Math.sin(time * 0.00095) * 5.5;
+          tilt.rx = lerp(tilt.rx, idleRx, 0.06);
+          tilt.ry = lerp(tilt.ry, idleRy, 0.06);
+          heroCard.style.transform = `translateY(${floatY.toFixed(2)}px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`;
+
+          if (!pointer.active) {
+            const autoSpotX = width * (0.5 + Math.sin(time * 0.00035) * 0.24);
+            const autoSpotY = height * (0.5 + Math.cos(time * 0.00028) * 0.18);
+            root.style.setProperty('--mouse-x', autoSpotX.toFixed(1) + 'px');
+            root.style.setProperty('--mouse-y', autoSpotY.toFixed(1) + 'px');
+          }
+        }
+
+        // Base background fill
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = `rgb(${Math.round(currentColors.bg[0])}, ${Math.round(currentColors.bg[1])}, ${Math.round(currentColors.bg[2])})`;
+        ctx.fillRect(0, 0, width, height);
+
+        // Flowing aurora orbs with screen blending
+        ctx.globalCompositeOperation = 'screen';
+        const minDim = Math.max(width, height);
+        for (let i = 0; i < orbSeeds.length; i++) {
+          const s = orbSeeds[i];
+          const ox = width * (s.ax + Math.sin(time * s.sx + s.phase) * s.rx);
+          const oy = height * (s.ay + Math.cos(time * s.sy + s.phase * 1.3) * s.ry);
+          const radius = minDim * s.radius;
+          const col = currentColors.orbs[i];
+
+          const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, radius);
+          grad.addColorStop(0, `rgba(${Math.round(col[0])}, ${Math.round(col[1])}, ${Math.round(col[2])}, ${i === 3 ? 0.20 : 0.30})`);
+          grad.addColorStop(0.5, `rgba(${Math.round(col[0])}, ${Math.round(col[1])}, ${Math.round(col[2])}, 0.09)`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Flowing silk aurora ribbons
+        drawAuroraRibbons(time);
+
+        // Particles & subtle constellation filaments
+        ctx.globalCompositeOperation = 'lighter';
+        const sparkR = Math.round(currentColors.spark[0]);
+        const sparkG = Math.round(currentColors.spark[1]);
+        const sparkB = Math.round(currentColors.spark[2]);
+
+        // Gemini (Song Tu) constellation
+        drawGeminiConstellation(time, sparkR, sparkG, sparkB);
+
+        // Pixel-art Mini Solar System (Sun, Earth + Moon, orbiting planets)
+        drawSolarSystem(time);
+
+        // Floating Pixel-Art Satellites
+        drawSatellites(time);
+
+        // Occasional Pixel-Art Alien UFO visitor
+        drawAlien(time);
+
+        // Occasional Nyan Cat flying past the Gemini constellation
+        drawNyanCat(time);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          if (!reducedMotion) {
+            const driftAngle = Math.sin(p.x * 0.002 + time * 0.0002) + Math.cos(p.y * 0.002 + time * 0.00018);
+            p.vx += Math.cos(driftAngle) * 0.004;
+            p.vy += Math.sin(driftAngle) * 0.004;
+
+            if (pointer.active) {
+              const dx = pointer.x - p.x;
+              const dy = pointer.y - p.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 12 && dist < 170) {
+                const pull = (1 - dist / 170) * 0.022;
+                p.vx += (dx / dist) * pull;
+                p.vy += (dy / dist) * pull;
+              }
+            }
+
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+            if (p.y < -10) p.y = height + 10;
+            if (p.y > height + 10) p.y = -10;
+          }
+
+          const twinkle = 0.65 + 0.35 * Math.sin(time * p.twinkleSpeed + p.twinklePhase);
+          const alpha = p.baseAlpha * twinkle;
+
+          ctx.fillStyle = p.warm
+            ? `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${alpha.toFixed(3)})`
+            : `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (pointer.active) {
+            const pDist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+            if (pDist < 135) {
+              const lineAlpha = (1 - pDist / 135) * 0.16;
+              ctx.strokeStyle = `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${lineAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.stroke();
+            }
+          }
+
+          // Autonomous particle-to-particle constellation filaments
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            if (Math.abs(dx) > 105 || Math.abs(dy) > 105) {
+              continue;
+            }
+            const dist = Math.hypot(dx, dy);
+            if (dist < 105) {
+              const cAlpha = (1 - dist / 105) * 0.11;
+              ctx.strokeStyle = `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${cAlpha.toFixed(3)})`;
+              ctx.lineWidth = 0.55;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Shooting stars / meteors
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= m.decay;
+          if (m.life <= 0 || m.x < -200 || m.x > width + 200 || m.y > height + 200) {
+            meteors.splice(i, 1);
+            continue;
+          }
+          const speed = Math.hypot(m.vx, m.vy) || 1;
+          const tailX = m.x - (m.vx / speed) * m.length * m.life;
+          const tailY = m.y - (m.vy / speed) * m.length * m.life;
+          const mGrad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          mGrad.addColorStop(0, `rgba(255, 255, 255, ${(m.life * 0.92).toFixed(3)})`);
+          mGrad.addColorStop(0.25, `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${(m.life * 0.6).toFixed(3)})`);
+          mGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          ctx.strokeStyle = mGrad;
+          ctx.lineWidth = 1.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${(m.life * 0.95).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stardust burst particles
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.965;
+          b.vy *= 0.965;
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${(b.life * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.size * b.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Harmonic ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += r.speed;
+          r.alpha *= 0.962;
+          if (r.radius >= r.maxRadius || r.alpha < 0.008) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = `rgba(${sparkR}, ${sparkG}, ${sparkB}, ${r.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      function loop(time) {
+        renderFrame(time);
+        animId = window.requestAnimationFrame(loop);
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        pointer.targetX = clientX;
+        pointer.targetY = clientY;
+        pointer.active = true;
+
+        root.style.setProperty('--mouse-x', clientX + 'px');
+        root.style.setProperty('--mouse-y', clientY + 'px');
+
+        const nx = (clientX / Math.max(width, 1) - 0.5) * 2;
+        const ny = (clientY / Math.max(height, 1) - 0.5) * 2;
+        tilt.targetRy = nx * 7.5;
+        tilt.targetRx = -ny * 6.0;
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        handlePointerMove(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        tilt.targetRx = 0;
+        tilt.targetRy = 0;
+      });
+
+      window.addEventListener('click', (e) => {
+        if (heroCard.contains(e.target)) {
+          return;
+        }
+        spawnRipple(e.clientX, e.clientY, false);
+      });
+
+      heroCard.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cyclePalette(e.clientX, e.clientY);
+      });
+
+      heroCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const rect = heroCard.getBoundingClientRect();
+          cyclePalette(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      });
+
+      window.addEventListener('resize', resize);
+
+      resize();
+      if (!reducedMotion) {
+        if (animId !== null) {
+          window.cancelAnimationFrame(animId);
+        }
+        animId = window.requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>

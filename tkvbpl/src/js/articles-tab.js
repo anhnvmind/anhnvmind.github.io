@@ -40,10 +40,10 @@ export function buildRowHtml(article, terms, index) {
   const soDieu = highlightText(String(a.soDieu == null ? '' : a.soDieu), t);
   const noiDung = highlightText(String(a.noiDung == null ? '' : a.noiDung), t).replace(/\r?\n/g, '<br>');
   return (
-    `<tr${hasIndex ? ` element-name="articles-row-${index}"` : ''} class="group align-top border-b border-slate-100 hover:bg-slate-50">` +
-    `<td data-col="code" class="px-3 py-2 text-sm font-semibold text-slate-700 align-top whitespace-normal break-words [overflow-wrap:anywhere]">${code}</td>` +
-    `<td data-col="soDieu" class="px-3 py-2 text-sm text-slate-700 align-top whitespace-normal break-words [overflow-wrap:anywhere]">${soDieu}</td>` +
-    `<td data-col="noiDung" class="px-3 py-2 text-sm leading-relaxed text-slate-800 align-top whitespace-normal break-words [overflow-wrap:anywhere]">` +
+    `<tr${hasIndex ? ` element-name="articles-row-${index}"` : ''} class="group align-top border-b border-slate-100">` +
+    `<td data-col="code" class="pl-4 md:pl-6 pr-3 py-3 text-sm font-semibold text-ink-700 align-top whitespace-normal break-words [overflow-wrap:anywhere]">${code}</td>` +
+    `<td data-col="soDieu" class="px-3 py-3 text-sm text-slate-600 align-top whitespace-normal break-words [overflow-wrap:anywhere]">${soDieu}</td>` +
+    `<td data-col="noiDung" class="legal-text px-3 py-3 pr-4 md:pr-6 text-ink-900 align-top whitespace-normal break-words [overflow-wrap:anywhere]">` +
     `<div class="flex items-start gap-2"><div class="min-w-0 flex-1 whitespace-normal break-words [overflow-wrap:anywhere]">${noiDung}</div>` +
     `<span data-role="copy-slot" class="shrink-0">${copyBtn}</span></div></td></tr>`
   );
@@ -312,6 +312,9 @@ export function formatResultStatus(resultCount, docCount) {
   return `${resultCount} kết quả trong ${docCount} văn bản`;
 }
 
+const GROUP_CHEVRON_HTML =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 transition-transform" data-role="group-chevron" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+
 function renderDocItem(doc, level, articlesByCode, selectedCodes) {
   const hasContent = doc.contentFile != null;
   const count = getArticleCountLabel(doc, articlesByCode);
@@ -323,7 +326,7 @@ function renderDocItem(doc, level, articlesByCode, selectedCodes) {
     : `<span element-name="sidebar-doc-nocontent-${slug}" class="shrink-0 text-xs italic text-slate-400">${NO_CONTENT_LABEL}</span>`;
   return (
     `<label element-name="sidebar-doc-item-${slug}" data-code="${code}" data-depth="${level.depth}" ` +
-    `class="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-slate-50 cursor-pointer${hasContent ? '' : ' opacity-70'}">` +
+    `class="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-ink-50 cursor-pointer${hasContent ? '' : ' opacity-70'}">` +
     `<input type="checkbox" data-role="doc-checkbox" data-code="${code}"${checked} class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 ${level.textClass}">` +
     `<span class="min-w-0 flex-1">` +
     `<span class="block truncate text-sm font-semibold ${level.textClass}">${code}</span>` +
@@ -346,18 +349,22 @@ export function buildSidebarGroupsHtml(documents, opts = {}) {
   }
   const all =
     `<label class="flex items-center gap-2 px-2 pb-2 mb-2 border-b border-slate-200 text-sm font-medium text-slate-700 cursor-pointer">` +
-    `<input type="checkbox" element-name="sidebar-checkbox-all" data-role="all-checkbox" class="h-4 w-4 rounded border-slate-300 text-blue-600">` +
+    `<input type="checkbox" element-name="sidebar-checkbox-all" data-role="all-checkbox" class="h-4 w-4 rounded border-slate-300 text-ink-700">` +
     `<span>Tất cả văn bản</span></label>`;
   const body = groups
     .map(({ depth, level, documents: docs }) => {
       const items = docs.map((d) => renderDocItem(d, level, articlesByCode, selectedCodes)).join('');
       return (
         `<section element-name="sidebar-group-depth-${depth}" data-depth="${depth}" class="mb-3 border-l-4 ${level.borderClass} pl-2">` +
-        `<label class="flex items-center gap-2 px-2 py-1 cursor-pointer">` +
+        `<div class="flex items-center gap-1">` +
+        `<label class="flex min-w-0 flex-1 items-center gap-2 px-2 py-1 cursor-pointer">` +
         `<input type="checkbox" data-role="group-checkbox" data-depth="${depth}" class="h-4 w-4 rounded border-slate-300 ${level.textClass}">` +
-        `<span class="text-xs font-bold uppercase tracking-wide ${level.textClass}">${escapeHtml(level.columnTitle)}</span>` +
+        `<span class="text-sm font-semibold ${level.textClass}">${escapeHtml(level.columnTitle)}</span>` +
         `<span class="text-xs text-slate-400">(${docs.length})</span></label>` +
-        `<div class="mt-1 space-y-0.5">${items}</div></section>`
+        `<button type="button" element-name="sidebar-group-toggle-${depth}" data-role="group-toggle" data-depth="${depth}" ` +
+        `aria-expanded="true" aria-controls="sidebar-group-items-${depth}" aria-label="Thu gọn nhóm ${escapeHtml(level.columnTitle)}" title="Thu gọn nhóm" ` +
+        `class="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800">${GROUP_CHEVRON_HTML}</button></div>` +
+        `<div element-name="sidebar-group-items-${depth}" id="sidebar-group-items-${depth}" data-role="group-items" class="mt-1 space-y-0.5">${items}</div></section>`
       );
     })
     .join('');
@@ -620,16 +627,31 @@ export function createArticlesTab({ catalog, root = typeof document !== 'undefin
         run();
       });
     }
-    const selectVisible = byId('sidebar-select-visible-btn');
-    if (selectVisible) {
-      selectVisible.addEventListener('click', () => {
-        setSelectedCodes(applySelection(state.selectedCodes, getVisibleCodes(), true));
-      });
-    }
-    const deselectAll = byId('sidebar-deselect-all-btn');
-    if (deselectAll) {
-      deselectAll.addEventListener('click', () => setSelectedCodes([]));
-    }
+  }
+
+  /** Thu gọn/mở rộng danh sách văn bản của một nhóm. Chỉ đổi hiển thị, không đổi lựa chọn. */
+  function toggleGroup(btn) {
+    const el = getContainer();
+    if (!el || !btn) return;
+    const depth = btn.getAttribute('data-depth');
+    const section = el.querySelector(`section[data-depth="${CSS.escape(depth)}"]`);
+    const items = section ? section.querySelector('[data-role="group-items"]') : null;
+    if (!items) return;
+    const collapsed = !items.classList.contains('hidden');
+    items.classList.toggle('hidden', collapsed);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    const title = section.querySelector('label span.font-semibold');
+    const name = title ? title.textContent : '';
+    const label = `${collapsed ? 'Mở rộng' : 'Thu gọn'} nhóm ${name}`.trim();
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', collapsed ? 'Mở rộng nhóm' : 'Thu gọn nhóm');
+    const chev = btn.querySelector('[data-role="group-chevron"]');
+    if (chev && chev.classList) chev.classList.toggle('-rotate-90', collapsed);
+  }
+
+  function onContainerClick(ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-role="group-toggle"]') : null;
+    if (btn) toggleGroup(btn);
   }
 
   function setStatus(text) {
@@ -777,7 +799,10 @@ export function createArticlesTab({ catalog, root = typeof document !== 'undefin
   function bindSidebarEvents() {
     if (wired) return;
     const el = getContainer();
-    if (el) el.addEventListener('change', onContainerChange);
+    if (el) {
+      el.addEventListener('change', onContainerChange);
+      el.addEventListener('click', onContainerClick);
+    }
     const btn = byId('sidebar-toggle-btn');
     const sidebar = byId('filter-sidebar');
     if (btn && sidebar) {

@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -16,27 +16,41 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+            sans: ['"Be Vietnam Pro"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['"Source Serif 4"', 'Georgia', 'Times New Roman', 'serif']
+          },
+          colors: {
+            ink: {
+              50: '#eef1f6', 100: '#dde3ee', 200: '#bcc7dc', 300: '#8d9dbd',
+              400: '#5d729b', 500: '#3f5582', 600: '#2c4068', 700: '#1f3052',
+              800: '#172540', 900: '#121a2b'
+            },
+            seal: { DEFAULT: '#b3261e', 700: '#8f1d17', 50: '#fbeeec', 100: '#f6d9d6' },
+            paper: '#f2f4f6'
           }
         }
       }
     };
   </script>
+  <link rel="stylesheet" href="./src/css/app.css">
 
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
   <script type="module" src="./src/js/main.js"></script>
 </head>
-<body class="font-sans bg-slate-50 text-slate-800">
+<body class="font-sans bg-paper text-ink-900">
   <div element-name="app-root" class="h-screen w-screen overflow-hidden flex flex-col">
-    <header element-name="app-header" class="shrink-0 bg-white border-b border-slate-200 shadow-sm">
-      <div class="flex items-stretch gap-4 px-4">
-        <h1 element-name="app-brand-title" class="self-center py-2 text-lg font-bold text-slate-900 truncate">Tra cứu văn bản quy phạm pháp luật</h1>
+    <header element-name="app-header" class="shrink-0 bg-white border-b border-slate-300">
+      <div class="flex flex-wrap items-stretch gap-x-6 px-4 md:px-6">
+        <div class="flex items-center gap-3 py-2.5 min-w-0">
+          <span class="seal-mark inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] font-serif text-lg font-bold leading-none text-white" aria-hidden="true">§</span>
+          <h1 element-name="app-brand-title" class="font-serif text-lg font-semibold tracking-tight text-ink-900 truncate">Tra cứu văn bản quy phạm pháp luật</h1>
+        </div>
         <nav element-name="main-subtab-nav" class="flex items-stretch gap-1" aria-label="Điều hướng chính">
-          <button type="button" element-name="nav-tab-articles" data-tab="articles" class="px-4 py-3 text-sm font-medium border-b-2 border-blue-600 text-blue-700 transition-colors">Nội dung điều khoản</button>
-          <button type="button" element-name="nav-tab-sankey" data-tab="sankey" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors">Sơ đồ mối liên hệ</button>
+          <button type="button" element-name="nav-tab-articles" data-tab="articles" class="px-3 md:px-4 py-3 text-sm font-medium border-b-2 border-seal text-ink-900 transition-colors">Nội dung điều khoản</button>
+          <button type="button" element-name="nav-tab-sankey" data-tab="sankey" class="px-3 md:px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-ink-900 hover:border-slate-300 transition-colors">Sơ đồ mối liên hệ</button>
         </nav>
         <div class="ml-auto self-center flex items-center gap-2 shrink-0">
-          <span element-name="app-data-version-badge" id="data-version-badge" class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">—</span>
+          <span element-name="app-data-version-badge" id="data-version-badge" class="inline-flex items-center rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">—</span>
           <span element-name="app-data-source-label" id="data-source-label" class="text-xs text-slate-500"></span>
         </div>
       </div>
@@ -44,26 +58,22 @@
     <main class="flex-1 min-h-0 relative">
       <section element-name="articles-subtab-panel" id="panel-articles" class="h-full w-full overflow-hidden flex">
         <!-- Sidebar bộ lọc văn bản -->
-        <aside element-name="filter-sidebar" id="filter-sidebar" class="w-80 shrink-0 min-h-0 flex flex-col bg-white border-r border-slate-200">
+        <aside element-name="filter-sidebar" id="filter-sidebar" class="w-80 shrink-0 min-h-0 flex flex-col bg-white border-r border-slate-300">
           <div element-name="sidebar-header" class="shrink-0 flex items-start gap-2 p-2">
             <button type="button" element-name="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-controls="sidebar-content" aria-expanded="true" aria-label="Thu gọn bộ lọc" title="Thu gọn bộ lọc" class="shrink-0 w-8 inline-flex flex-col items-center gap-1 rounded-md border border-slate-300 bg-white py-1 text-slate-700 hover:bg-slate-50 transition-colors">
               <span element-name="sidebar-toggle-icon" id="sidebar-toggle-icon" class="text-sm leading-none" aria-hidden="true">«</span>
-              <span element-name="sidebar-toggle-count" id="sidebar-toggle-count" class="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-blue-600 px-1 py-0.5 text-xs font-semibold leading-none text-white">0</span>
+              <span element-name="sidebar-toggle-count" id="sidebar-toggle-count" class="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-ink-800 px-1 py-0.5 text-xs font-semibold leading-none text-white">0</span>
             </button>
             <div element-name="sidebar-header-body" id="sidebar-header-body" class="flex-1 min-w-0 flex items-center justify-between gap-2 pt-1.5">
-              <span class="text-sm font-semibold text-slate-900">Phạm vi văn bản</span>
-              <span element-name="sidebar-selected-count" id="sidebar-selected-count" class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200">Đã chọn 0</span>
+              <span class="text-sm font-semibold text-ink-900">Phạm vi văn bản</span>
+              <span element-name="sidebar-selected-count" id="sidebar-selected-count" class="inline-flex items-center rounded-full bg-ink-50 px-2 py-0.5 text-xs font-medium text-ink-700 ring-1 ring-inset ring-ink-100">Đã chọn 0</span>
             </div>
           </div>
           <div element-name="sidebar-content" id="sidebar-content" class="flex-1 min-h-0 flex flex-col border-t border-slate-200">
           <div class="shrink-0 p-3 border-b border-slate-200">
             <div class="relative">
-              <input type="text" element-name="sidebar-search-input" id="sidebar-search-input" placeholder="Tìm nhanh văn bản…" autocomplete="off" aria-label="Tìm nhanh văn bản" class="w-full rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+              <input type="text" element-name="sidebar-search-input" id="sidebar-search-input" placeholder="Tìm nhanh văn bản…" autocomplete="off" aria-label="Tìm nhanh văn bản" class="field w-full rounded-md py-1.5 pl-3 pr-8 text-sm text-ink-900 placeholder-slate-400">
               <button type="button" element-name="sidebar-search-clear-btn" id="sidebar-search-clear-btn" aria-label="Xóa ô tìm nhanh" class="hidden absolute inset-y-0 right-0 px-2 text-slate-400 hover:text-slate-700">✕</button>
-            </div>
-            <div class="mt-2 flex gap-2">
-              <button type="button" element-name="sidebar-select-visible-btn" id="sidebar-select-visible-btn" class="flex-1 rounded-md bg-blue-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition-colors">Chọn tất cả đang hiển thị</button>
-              <button type="button" element-name="sidebar-deselect-all-btn" id="sidebar-deselect-all-btn" class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">Bỏ chọn</button>
             </div>
           </div>
           <div element-name="sidebar-groups-container" id="sidebar-groups-container" class="flex-1 min-h-0 overflow-y-auto p-3"></div>
@@ -72,32 +82,32 @@
 
         <!-- Khu vực chính -->
         <div element-name="articles-main-area" id="articles-main-area" class="flex-1 min-w-0 min-h-0 flex flex-col">
-          <div element-name="articles-search-toolbar" class="shrink-0 bg-white border-b border-slate-200 px-4 py-3">
+          <div element-name="articles-search-toolbar" class="shrink-0 bg-white border-b border-slate-300 px-4 md:px-6 py-3">
             <div class="flex items-center gap-2">
               <div class="relative flex-1 min-w-0">
-                <input type="text" element-name="articles-search-input" id="articles-search-input" placeholder='Tìm trong điều khoản… ví dụ: "an toàn thông tin" AND (mã hóa OR xác thực)' title='Cú pháp: "cụm từ" khớp nguyên cụm; AND, OR; ( ) nhóm điều kiện. Phím tắt: Ctrl+Shift+F' autocomplete="off" aria-label="Tìm kiếm điều khoản" class="w-full rounded-md border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <input type="text" element-name="articles-search-input" id="articles-search-input" placeholder='Tìm trong điều khoản… ví dụ: "an toàn thông tin" AND (mã hóa OR xác thực)' title='Cú pháp: "cụm từ" khớp nguyên cụm; AND, OR; ( ) nhóm điều kiện. Phím tắt: Ctrl+Shift+F' autocomplete="off" aria-label="Tìm kiếm điều khoản" class="field w-full rounded-md py-2.5 pl-3.5 pr-8 text-sm text-ink-900 placeholder-slate-400">
                 <button type="button" element-name="articles-search-clear-btn" id="articles-search-clear-btn" aria-label="Xóa nội dung tìm kiếm" class="hidden absolute inset-y-0 right-0 px-2 text-slate-400 hover:text-slate-700">✕</button>
               </div>
-              <button type="button" element-name="articles-search-btn" id="articles-search-btn" class="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">Tìm kiếm</button>
+              <button type="button" element-name="articles-search-btn" id="articles-search-btn" class="shrink-0 rounded-md bg-ink-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-900 transition-colors">Tìm kiếm</button>
             </div>
           </div>
 
-          <div element-name="articles-status-bar" id="articles-status-bar" role="status" aria-live="polite" class="shrink-0 px-4 py-1.5 text-xs text-slate-600 bg-slate-50 border-b border-slate-200"></div>
+          <div element-name="articles-status-bar" id="articles-status-bar" role="status" aria-live="polite" class="shrink-0 px-4 md:px-6 py-1.5 text-xs text-slate-600 bg-paper border-b border-slate-200"></div>
 
-          <div element-name="articles-state-banner" id="articles-state-banner" role="alert" data-state="" class="hidden shrink-0 mx-4 mt-3 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800"></div>
+          <div element-name="articles-state-banner" id="articles-state-banner" role="alert" data-state="" class="hidden shrink-0 mx-4 md:mx-6 mt-3 rounded-md border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-800"></div>
 
           <div element-name="articles-results-scroll" id="articles-results-scroll" class="flex-1 min-h-0 overflow-y-auto bg-white">
             <table element-name="articles-results-table" id="articles-results-table" class="w-full table-fixed border-collapse text-sm">
               <colgroup>
-                <col class="w-40">
-                <col class="w-28">
+                <col class="w-44">
+                <col class="w-24">
                 <col>
               </colgroup>
-              <thead class="sticky top-0 z-10 bg-slate-100 shadow-sm">
+              <thead class="sticky top-0 z-10 bg-paper shadow-[0_1px_0_#cbd2dc]">
                 <tr>
-                  <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 border-b border-slate-200">Số văn bản</th>
-                  <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 border-b border-slate-200">Số điều</th>
-                  <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 border-b border-slate-200">Nội dung</th>
+                  <th scope="col" class="pl-4 md:pl-6 pr-3 py-2.5 text-left text-xs font-semibold text-slate-600">Số văn bản</th>
+                  <th scope="col" class="px-3 py-2.5 text-left text-xs font-semibold text-slate-600">Số điều</th>
+                  <th scope="col" class="px-3 py-2.5 text-left text-xs font-semibold text-slate-600">Nội dung</th>
                 </tr>
               </thead>
               <tbody element-name="articles-results-tbody" id="articles-results-tbody" class="divide-y divide-slate-100 align-top"></tbody>
@@ -107,53 +117,42 @@
         </div>
       </section>
       <section element-name="sankey-subtab-panel" id="panel-sankey" class="hidden [&:not(.hidden)]:flex h-full w-full overflow-hidden flex-col">
-        <!-- Lưới 5 thẻ KPI -->
-        <div element-name="sankey-kpi-grid" id="sankey-kpi-grid" class="shrink-0 grid grid-cols-2 gap-3 px-4 pt-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div class="rounded-lg border border-slate-200 border-t-4 border-t-blue-600 bg-white px-4 py-3 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wide text-blue-600">Cấp 1: Luật</div>
-            <div element-name="sankey-kpi-level-0" id="sankey-kpi-level-0" class="mt-1 text-2xl font-bold text-slate-900">—</div>
-          </div>
-          <div class="rounded-lg border border-slate-200 border-t-4 border-t-violet-600 bg-white px-4 py-3 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wide text-violet-600">Cấp 2: Nghị định</div>
-            <div element-name="sankey-kpi-level-1" id="sankey-kpi-level-1" class="mt-1 text-2xl font-bold text-slate-900">—</div>
-          </div>
-          <div class="rounded-lg border border-slate-200 border-t-4 border-t-emerald-600 bg-white px-4 py-3 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wide text-emerald-600">Cấp 3: Thông tư</div>
-            <div element-name="sankey-kpi-level-2" id="sankey-kpi-level-2" class="mt-1 text-2xl font-bold text-slate-900">—</div>
-          </div>
-          <div class="rounded-lg border border-slate-200 border-t-4 border-t-amber-600 bg-white px-4 py-3 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wide text-amber-600">Cấp 4: Tiêu chuẩn</div>
-            <div element-name="sankey-kpi-level-3" id="sankey-kpi-level-3" class="mt-1 text-2xl font-bold text-slate-900">—</div>
-          </div>
-          <div class="rounded-lg border border-slate-200 border-t-4 border-t-slate-500 bg-white px-4 py-3 shadow-sm">
-            <div class="text-xs font-semibold uppercase tracking-wide text-slate-600">Tổng số mối quan hệ</div>
-            <div element-name="sankey-kpi-relations" id="sankey-kpi-relations" class="mt-1 text-2xl font-bold text-slate-900">—</div>
-          </div>
-        </div>
-
         <!-- Thanh tìm nhanh -->
-        <div element-name="sankey-toolbar" id="sankey-toolbar" class="shrink-0 px-4 pt-3">
-          <div class="flex items-center gap-2">
+        <div element-name="sankey-toolbar" id="sankey-toolbar" class="shrink-0 px-4 md:px-6 pt-3">
+          <div class="flex flex-wrap items-center gap-2">
             <div class="relative flex-1 min-w-0">
-              <input type="text" element-name="sankey-search-input" id="sankey-search-input" placeholder="Tìm nhanh văn bản (không dấu)…" autocomplete="off" aria-label="Tìm nhanh văn bản trên sơ đồ" class="w-full rounded-md border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+              <input type="text" element-name="sankey-search-input" id="sankey-search-input" placeholder='Tìm văn bản trên sơ đồ… ví dụ: "an toàn thông tin" AND (nghị định OR thông tư)' title='Không cần gõ dấu. Cú pháp: "cụm từ" khớp nguyên cụm; AND, OR; ( ) nhóm điều kiện. Các từ cách nhau bằng khoảng trắng được hiểu là AND.' autocomplete="off" aria-label="Tìm nhanh văn bản trên sơ đồ" class="field w-full rounded-md py-2.5 pl-3.5 pr-8 text-sm text-ink-900 placeholder-slate-400">
               <button type="button" element-name="sankey-search-clear-btn" id="sankey-search-clear-btn" aria-label="Xóa nội dung tìm nhanh" class="hidden absolute inset-y-0 right-0 px-2 text-slate-400 hover:text-slate-700">✕</button>
             </div>
-            <button type="button" element-name="sankey-reset-btn" id="sankey-reset-btn" class="shrink-0 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Đặt lại</button>
+            <button type="button" element-name="sankey-reset-btn" id="sankey-reset-btn" class="shrink-0 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Đặt lại</button>
+            <label class="shrink-0 inline-flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer select-none"><input type="checkbox" element-name="sankey-only-effective" id="sankey-only-effective" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Chỉ văn bản còn hiệu lực</label>
+            <label class="shrink-0 inline-flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer select-none"><input type="checkbox" element-name="sankey-only-fulltext" id="sankey-only-fulltext" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">Chỉ văn bản có toàn văn</label>
           </div>
-          <p element-name="sankey-filter-summary" id="sankey-filter-summary" role="status" aria-live="polite" class="mt-2 min-h-[1rem] text-xs text-slate-600"></p>
         </div>
 
-        <!-- Tiêu đề 4 cột -->
-        <div element-name="sankey-column-headers" id="sankey-column-headers" class="shrink-0 grid grid-cols-4 gap-2 px-4 pt-2">
-          <div class="border-b-2 border-blue-600 pb-1 text-center text-xs font-bold uppercase tracking-wide text-blue-600">CẤP 1: LUẬT</div>
-          <div class="border-b-2 border-violet-600 pb-1 text-center text-xs font-bold uppercase tracking-wide text-violet-600">CẤP 2: NGHỊ ĐỊNH</div>
-          <div class="border-b-2 border-emerald-600 pb-1 text-center text-xs font-bold uppercase tracking-wide text-emerald-600">CẤP 3: THÔNG TƯ</div>
-          <div class="border-b-2 border-amber-600 pb-1 text-center text-xs font-bold uppercase tracking-wide text-amber-600">CẤP 4: TIÊU CHUẨN</div>
-        </div>
-
-        <!-- Khung biểu đồ: chỉ phần này co giãn -->
-        <div element-name="sankey-chart-wrapper" id="sankey-chart-wrapper" class="flex-1 min-h-0 flex flex-col px-4 pb-3 pt-1">
-          <div element-name="sankey-chart-container" id="sankey-chart-container" class="flex-1 min-h-0 w-full rounded-md border border-slate-200 bg-white"></div>
+        <!-- Khung biểu đồ: zoom bằng cuộn chuột / nút kính lúp, kéo để di chuyển; ghi chú màu và tóm tắt lọc nằm đè ở góc dưới -->
+        <div element-name="sankey-chart-wrapper" id="sankey-chart-wrapper" class="flex-1 min-h-0 px-4 md:px-6 pb-4 pt-3">
+          <div class="relative h-full w-full overflow-hidden rounded-md border border-slate-300 bg-white">
+            <div element-name="sankey-scroll" id="sankey-scroll" class="absolute inset-0 overflow-hidden" style="touch-action:none">
+              <div element-name="sankey-zoom-canvas" id="sankey-zoom-canvas" style="width:100%;height:100%">
+                <div element-name="sankey-chart-container" id="sankey-chart-container" class="h-full w-full"></div>
+              </div>
+            </div>
+            <div element-name="sankey-zoom-controls" class="absolute right-2 top-2 z-10 inline-flex items-center overflow-hidden rounded-md border border-slate-300 bg-white/95 text-slate-700 shadow-sm">
+              <button type="button" element-name="sankey-zoom-out-btn" id="sankey-zoom-out-btn" aria-label="Thu nhỏ" title="Thu nhỏ (hoặc cuộn chuột xuống)" class="px-2 py-1.5 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5"/></svg></button>
+              <button type="button" element-name="sankey-zoom-fit-btn" id="sankey-zoom-fit-btn" aria-label="Vừa khung" title="Vừa khung" class="min-w-[3rem] border-x border-slate-300 px-2 py-1.5 text-xs font-medium tabular-nums hover:bg-slate-100"><span id="sankey-zoom-label">100%</span></button>
+              <button type="button" element-name="sankey-zoom-in-btn" id="sankey-zoom-in-btn" aria-label="Phóng to" title="Phóng to (hoặc cuộn chuột lên)" class="px-2 py-1.5 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"><svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5"/><path d="M10.5 8v5"/></svg></button>
+            </div>
+            <div element-name="sankey-bar-x" id="sankey-bar-x" class="pointer-events-none absolute bottom-0.5 h-1.5 rounded-full bg-slate-500/60 transition-opacity duration-300" style="opacity:0;width:0"></div>
+            <div element-name="sankey-bar-y" id="sankey-bar-y" class="pointer-events-none absolute right-0.5 w-1.5 rounded-full bg-slate-500/60 transition-opacity duration-300" style="opacity:0;height:0"></div>
+            <p element-name="sankey-filter-summary" id="sankey-filter-summary" role="status" aria-live="polite" class="pointer-events-none absolute bottom-2 left-2 z-10 max-w-[50%] rounded bg-white/85 px-2 py-1 text-xs text-slate-600 empty:hidden"></p>
+            <div element-name="sankey-legend" id="sankey-legend" class="pointer-events-none absolute bottom-2 right-2 z-10 flex flex-wrap justify-end gap-x-3 gap-y-1 rounded bg-white/85 px-2 py-1 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-blue-600"></span>Luật <span element-name="sankey-kpi-level-0" id="sankey-kpi-level-0" class="font-semibold text-slate-800">—</span></span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-violet-600"></span>Nghị định <span element-name="sankey-kpi-level-1" id="sankey-kpi-level-1" class="font-semibold text-slate-800">—</span></span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Thông tư <span element-name="sankey-kpi-level-2" id="sankey-kpi-level-2" class="font-semibold text-slate-800">—</span></span>
+            <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-600"></span>Tiêu chuẩn <span element-name="sankey-kpi-level-3" id="sankey-kpi-level-3" class="font-semibold text-slate-800">—</span></span>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -161,67 +160,67 @@
 
   <!-- Modal chi tiết văn bản (ẩn mặc định; JS bỏ class hidden để mở) -->
   <div element-name="doc-detail-modal-root" id="doc-detail-modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-    <div element-name="doc-detail-modal-backdrop" id="doc-detail-modal-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" aria-hidden="true"></div>
-    <div element-name="doc-detail-modal" id="doc-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-doc-title" class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-white shadow-xl ring-1 ring-slate-200">
+    <div element-name="doc-detail-modal-backdrop" id="doc-detail-modal-backdrop" class="absolute inset-0 bg-ink-900/55 backdrop-blur-[2px]" aria-hidden="true"></div>
+    <div element-name="doc-detail-modal" id="doc-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-doc-title" class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border-t-4 border-seal bg-white shadow-2xl">
       <!-- Header -->
-      <div element-name="modal-header" class="shrink-0 flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <div element-name="modal-header" class="shrink-0 flex items-start justify-between gap-3 border-b border-slate-200 px-6 py-4">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <span element-name="modal-doc-code" id="modal-doc-code" class="text-sm font-semibold text-blue-700"></span>
+            <span element-name="modal-doc-code" id="modal-doc-code" class="text-sm font-semibold text-seal"></span>
             <span element-name="modal-doc-level-badge" id="modal-doc-level-badge" class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200"></span>
           </div>
-          <h2 element-name="modal-doc-title" id="modal-doc-title" class="mt-1 text-base font-bold text-slate-900"></h2>
+          <h2 element-name="modal-doc-title" id="modal-doc-title" class="mt-1.5 font-serif text-lg font-semibold leading-snug text-ink-900"></h2>
         </div>
         <button type="button" element-name="modal-close-x-btn" id="modal-close-x-btn" aria-label="Đóng" class="shrink-0 rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">✕</button>
       </div>
 
       <!-- Nội dung cuộn được -->
-      <div element-name="modal-body" id="modal-body" class="flex-1 min-h-0 max-h-[70vh] overflow-y-auto px-5 py-4">
+      <div element-name="modal-body" id="modal-body" class="flex-1 min-h-0 max-h-[70vh] overflow-y-auto px-6 py-5">
         <!-- Banner cạnh (khi click edge) -->
-        <div element-name="modal-edge-banner" id="modal-edge-banner" class="hidden mb-4 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800"></div>
+        <div element-name="modal-edge-banner" id="modal-edge-banner" class="hidden mb-4 rounded-md border border-ink-200 bg-ink-50 px-3 py-2 text-sm text-ink-800"></div>
 
         <!-- Meta -->
-        <dl element-name="modal-doc-meta" id="modal-doc-meta" class="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
+        <dl element-name="modal-doc-meta" id="modal-doc-meta" class="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
           <div>
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cơ quan ban hành</dt>
+            <dt class="text-xs font-medium text-slate-500">Cơ quan ban hành</dt>
             <dd element-name="modal-doc-issuer" id="modal-doc-issuer" class="mt-0.5 text-slate-800"></dd>
           </div>
           <div>
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Năm</dt>
+            <dt class="text-xs font-medium text-slate-500">Năm</dt>
             <dd element-name="modal-doc-year" id="modal-doc-year" class="mt-0.5 text-slate-800"></dd>
           </div>
           <div>
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Trạng thái</dt>
+            <dt class="text-xs font-medium text-slate-500">Trạng thái</dt>
             <dd element-name="modal-doc-status" id="modal-doc-status" class="mt-0.5 text-slate-800"></dd>
           </div>
           <div class="sm:col-span-3">
-            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Mô tả</dt>
-            <dd element-name="modal-doc-desc" id="modal-doc-desc" class="mt-0.5 text-slate-700"></dd>
+            <dt class="text-xs font-medium text-slate-500">Mô tả</dt>
+            <dd element-name="modal-doc-desc" id="modal-doc-desc" class="mt-0.5 font-serif text-[0.97rem] leading-relaxed text-slate-700"></dd>
           </div>
         </dl>
 
         <!-- Hành động -->
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <a element-name="modal-open-articles-btn" id="modal-open-articles-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">Xem nội dung điều khoản ↗</a>
-          <span element-name="modal-no-fulltext-note" id="modal-no-fulltext-note" class="hidden text-xs italic text-slate-400">Văn bản này hiện chưa được nạp toàn văn điều khoản</span>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <a element-name="modal-open-articles-btn" id="modal-open-articles-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-md bg-ink-800 px-3.5 py-2 text-sm font-semibold text-white hover:bg-ink-900 transition-colors">Xem nội dung điều khoản ↗</a>
+          <span element-name="modal-no-fulltext-note" id="modal-no-fulltext-note" class="hidden text-xs italic text-slate-500">Văn bản này hiện chưa được nạp toàn văn điều khoản</span>
           <button type="button" element-name="modal-back-btn" id="modal-back-btn" class="hidden rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">← Quay lại</button>
         </div>
 
         <!-- Upstream -->
-        <section element-name="modal-upstream-section" class="mt-5">
-          <h3 class="text-sm font-semibold text-slate-900">↑ Căn cứ pháp lý cấp trên (Upstream)</h3>
+        <section element-name="modal-upstream-section" class="mt-6 border-t border-slate-200 pt-4">
+          <h3 class="text-sm font-semibold text-ink-900">↑ Căn cứ pháp lý cấp trên (Upstream)</h3>
           <ul element-name="modal-upstream-list" id="modal-upstream-list" class="mt-2 space-y-2"></ul>
         </section>
 
         <!-- Downstream -->
-        <section element-name="modal-downstream-section" class="mt-5">
-          <h3 class="text-sm font-semibold text-slate-900">↓ Văn bản hướng dẫn / áp dụng kỹ thuật (Downstream)</h3>
+        <section element-name="modal-downstream-section" class="mt-5 border-t border-slate-200 pt-4">
+          <h3 class="text-sm font-semibold text-ink-900">↓ Văn bản hướng dẫn / áp dụng kỹ thuật (Downstream)</h3>
           <ul element-name="modal-downstream-list" id="modal-downstream-list" class="mt-2 space-y-2"></ul>
         </section>
       </div>
 
       <!-- Footer -->
-      <div element-name="modal-footer" class="shrink-0 flex justify-end border-t border-slate-200 px-5 py-3">
+      <div element-name="modal-footer" class="shrink-0 flex justify-end border-t border-slate-200 bg-paper px-6 py-3">
         <button type="button" element-name="modal-close-btn" id="modal-close-btn" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">Đóng</button>
       </div>
     </div>
